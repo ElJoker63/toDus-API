@@ -208,7 +208,10 @@ class ToDusClient2(ToDusClient):
     def send_message(self, to: str, body: str, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_raw(to, stanza.group_message(util.muc_jid(to), body, reply_to=reply_to))
+            mid = stanza._generate_msg_id()
+            pieces = stanza.group_chunked_messages(util.muc_jid(to), body, msg_id=mid, reply_to=reply_to)
+            self.groups.send_raw(to, "".join(pieces))
+            return mid
         return super().send_message(self._token, util.build_jid(to), body, reply_to=reply_to)
 
     def edit_message(self, to: str, new_body: str, original_msg_id: str) -> str:
@@ -232,7 +235,7 @@ class ToDusClient2(ToDusClient):
     def send_image_message(self, to: str, url: str, file_name: str, file_size: int, width: int = 0, height: int = 0, thumbnail: str = "", caption: str = "", reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_image(to, url, file_name, file_size, width, height, thumbnail, caption, reply_to=reply_to)
+            return self.groups.send_raw(to, stanza.group_image_message(util.muc_jid(to), url, file_name, file_size, width, height, thumbnail, caption, reply_to=reply_to))
         return super().send_image_message(
             token=self._token,
             to_jid=util.build_jid(to),
@@ -249,7 +252,7 @@ class ToDusClient2(ToDusClient):
     def send_video_message(self, to: str, url: str, video_id: str, file_name: str, file_size: int, duration: int, width: int, height: int, thumbnail: str, info_text: str = "", reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_video(to, url, video_id, file_name, file_size, duration, width, height, thumbnail, info_text, reply_to=reply_to)
+            return self.groups.send_raw(to, stanza.group_video_message(util.muc_jid(to), url, video_id, file_name, file_size, duration, width, height, thumbnail, info_text, reply_to=reply_to))
         return super().send_video_message(
             token=self._token,
             to_jid=util.build_jid(to),
@@ -268,7 +271,7 @@ class ToDusClient2(ToDusClient):
     def send_image_message_simple(self, to: str, url: str, file_name: str, file_size: int, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_image(to, url, file_name, file_size, 0, 0, "", "", reply_to=reply_to)
+            return self.groups.send_raw(to, stanza.group_image_message_simple(util.muc_jid(to), url, file_name, file_size, reply_to=reply_to))
         return super().send_image_message_simple(self._token, util.build_jid(to), url, file_name, file_size, reply_to=reply_to)
 
     def send_sticker_message(self, to: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, reply_to: str = "",
@@ -541,7 +544,7 @@ class ToDusClient2(ToDusClient):
         """Comparte un contacto."""
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_contact(to, contact_id, contact_name, contact_phone)
+            return self.groups.send_raw(to, stanza.group_contact_message(util.muc_jid(to), contact_id, contact_name, contact_phone, reply_to=reply_to))
         return super().send_contact_message(self._token, util.build_jid(to), contact_id, contact_name,
                                             contact_phone, reply_to=reply_to)
 
@@ -550,7 +553,7 @@ class ToDusClient2(ToDusClient):
         """Envía un evento de calendario."""
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_event(to, title, start, end, all_day, ics_data, event_id)
+            return self.groups.send_raw(to, stanza.group_event_message(util.muc_jid(to), event_id, title, start, end, all_day, ics_data, reply_to=reply_to))
         return super().send_event_message(self._token, util.build_jid(to), title, start, end, all_day,
                                           ics_data, event_id=event_id, reply_to=reply_to)
 

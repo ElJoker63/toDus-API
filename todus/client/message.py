@@ -19,9 +19,11 @@ class ToDusMessageMixin:
     def send_message(self, token: str, to_jid: str, body: str, reply_to: str = "") -> str:
         """Envía mensaje de texto privado. Retorna el msg_id generado."""
         mid = util.generate_token(8)
-        msg = stanza.message(to_jid, body, msg_id=mid, reply_to=reply_to)
+        # Textos > 8192 caracteres se fragmentan como la app oficial (msg:fragment:n)
+        pieces = stanza.chunked_messages(to_jid, body, msg_id=mid, reply_to=reply_to, msg_type="c")
         with self._xmpp_session(token) as sock:
-            sock.send(msg.encode())
+            for msg in pieces:
+                sock.send(msg.encode())
         return mid
 
     def edit_message(self, token: str, to_jid: str, new_body: str, original_msg_id: str, reply_to: str = "") -> str:
@@ -58,7 +60,8 @@ class ToDusMessageMixin:
     def send_button_message(self, token: str, to_jid: str, text: str, buttons: list[dict], reply_to: str = "") -> str:
         """Envía mensaje con botones interactivos."""
         mid = util.generate_token(8)
-        msg = stanza.button_message(to_jid, text, buttons, msg_id=mid, reply_to=reply_to)
+        mtype = "gc" if "muclight" in to_jid else "c"
+        msg = stanza.button_message(to_jid, text, buttons, msg_id=mid, reply_to=reply_to, msg_type=mtype)
         with self._xmpp_session(token) as sock:
             sock.send(msg.encode())
         return mid
@@ -302,6 +305,23 @@ class ToDusMessageMixin:
             or msg.get("edited")
         )
 
+    @staticmethod
+    def _add_chunk(buffer: dict, msg: dict) -> dict | None:
+        """Acumula fragmentos; devuelve el mensaje completo cuando llegan todos."""
+        key = msg["chunk_msg"]
+        entry = buffer.setdefault(key, {"parts": {}, "total": msg["chunk_total"], "first": msg})
+        entry["parts"][msg.get("chunk_index", 0)] = msg.get("body", "")
+        if msg.get("chunk_index") == 1:
+            entry["first"] = msg
+        if len(entry["parts"]) < entry["total"]:
+            return None
+        buffer.pop(key, None)
+        combined = dict(entry["first"])
+        combined["body"] = "".join(entry["parts"][i] for i in sorted(entry["parts"]))
+        combined["id"] = key
+        combined["chunk_fragments"] = entry["total"]
+        return combined
+
     def _listen_loop(self, sock, callback: Callable[[dict], None], stop_event: threading.Event | None = None,
                      token: str = "", fetch_offline: bool = True, send_receipts: bool = True) -> None:
         loop_stop = stop_event or threading.Event()
@@ -316,6 +336,7 @@ class ToDusMessageMixin:
         own_jid = self._own_jid_from_token(token) if token else getattr(self, "jid", "")
         offline_ids: list[str] = []
         last_offline_flush = time.time()
+        chunk_buffer: dict[str, dict] = {}
 
         def flush_offline(force: bool = False) -> None:
             nonlocal last_offline_flush
@@ -371,8 +392,24 @@ class ToDusMessageMixin:
                             msg = self.groups.process_group_message(msg)
                         except Exception:
                             pass
-                    is_content = self._is_content_message(msg)
                     msg_id = msg.get("id", "")
+                    skip_ack = False
+                    # Reensamblado de mensajes largos fragmentados (msg:fragment:n)
+                    if msg.get("chunk_total", 0) > 1 and msg.get("chunk_msg"):
+                        if msg_id and msg.get("raw", "").startswith("<m"):
+                            try:
+                                sock.send(stanza.ack(msg_id, own_jid).encode())
+                            except Exception:
+                                pass
+                            if msg.get("offline_ts"):
+                                offline_ids.append(msg_id)
+                        combined = self._add_chunk(chunk_buffer, msg)
+                        if combined is None:
+                            continue
+                        msg = combined
+                        msg_id = combined["id"]
+                        skip_ack = True  # cada fragmento ya fue confirmado
+                    is_content = self._is_content_message(msg)
 
                     if is_content and not msg.get("deleted") and msg_id:
                         msg_from = msg.get("from", "")
@@ -384,7 +421,7 @@ class ToDusMessageMixin:
                             except Exception:
                                 pass
                     # ACK al servidor (SMStanza): <tdack mi='id' o='propio_jid'/>
-                    if msg_id and "raw" in msg and msg.get("raw", "").startswith("<m"):
+                    if not skip_ack and msg_id and msg.get("raw", "").startswith("<m"):
                         try:
                             sock.send(stanza.ack(msg_id, own_jid).encode())
                         except Exception:

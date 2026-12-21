@@ -22,6 +22,10 @@ Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada)
 - 🟠 **REST**: reporte con campos `{message, to, cause, description}`, logout con `session_id`, releases en `client.todus.cu`, stickers en protobuf, bases oficiales con respaldo.
 - 🟠 **Llamadas**: el comando de rechazo oficial es `REJECT` (no `REJECTED`); `content` usa el `CallContent` oficial (JSON+Base64).
 - 🟠 **Respuestas en grupos**: `ToDusClient2` descartaba `reply_to` al enviar texto, archivos, ubicación, voz, audio, gif y reenvíos a grupos.
+- 🔴 **Imagen/video/contacto/evento a grupos**: `ToDusClient2.send_image_message`, `send_video_message` y `send_image_message_simple` lanzaban `TypeError` con destinos de grupo.
+- 🔴 **Botones en grupos** se enviaban con `t='c'`; ahora `t='gc'`.
+- 🟠 **Comandos de botón**: los valores `cmd_type_url` y `cmd_type_copy` no existen en la app; `ButtonCommand.URL`/`COPY` ahora apuntan a `cmd_open_web`/`cmd_copy_to_clipboard`. Se añaden todos los comandos oficiales.
+- 🟠 **Mensajes largos**: textos de más de 8192 caracteres se fragmentan (`msg:fragment:n`) como la app y el listener los reensambla.
 - 🟡 **Stickers**: se envían `url`, tamaño y `json` del sticker como la app oficial.
 - 🟡 `ToDusClient2.send_button_message/send_contact_message/send_event_message` funcionan sin token como indicaba la documentación.
 
@@ -37,6 +41,8 @@ Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada)
 - 🔵 Estados con formato oficial `StatusContent`: `publish_text_status`, `publish_image_status`, `publish_video_status` y decodificación en `get_status`.
 - 🔵 Señalización WebRTC completa: `send_call_offer`, `send_call_answer`, `send_ice_candidate`, `send_call_config` y decodificación de señales entrantes.
 - 🔵 Notificaciones entrantes `offline_end`, `channel_publication` (publicaciones en tiempo real) y `channel_added`.
+- 🔵 Botones oficiales completos: formularios por pasos (`ButtonTemplate`, `template_step`), atajos de bot (`BotShortcut`), `TemplateFieldType`, `ShortcutLocation`.
+- 🔵 Grupos: `send_buttons`, `send_link`, `group_button_message`, `group_link_message`, `group_chunked_messages`, `group_call_message`, `group_image_message_simple`.
 - 🔵 Módulos `todus.proto` (protobuf) y `todus.cbor` (CBOR) sin dependencias externas.
 
 ## [1.6.2] - 2026-11-27

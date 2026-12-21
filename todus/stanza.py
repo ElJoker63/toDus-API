@@ -26,6 +26,7 @@ from .stanzas.private import (
     link_message,
     mention_message,
     status_existence_message,
+    chunked_messages,
 )
 
 from .stanzas.group import (
@@ -63,6 +64,11 @@ from .stanzas.group import (
     group_update_subject,
     group_update_avatar,
     group_update_avatar_thumbnail,
+    group_button_message,
+    group_link_message,
+    group_image_message_simple,
+    group_chunked_messages,
+    group_call_message,
 )
 
 from .stanzas.presence import (

@@ -149,10 +149,11 @@ class GroupClient:
         group_jid = self._get_group_jid(group_id)
         mid = msg_id or self._generate_msg_id()
         
-        msg = stanza.group_message(group_jid, body, msg_id=mid)
-        
+        pieces = stanza.group_chunked_messages(group_jid, body, msg_id=mid)
+
         with self.client._xmpp_session(self.client.token) as sock:
-            sock.send(msg.encode())
+            for msg in pieces:
+                sock.send(msg.encode())
         
         return mid
     
@@ -585,6 +586,17 @@ class GroupClient:
         xml = stanza.group_change_config_iq(self._get_group_jid(group_id), name=name, subject=subject,
                                             custom_configs=custom_configs)
         return self.client.send_iq_and_wait(xml)
+
+    def send_buttons(self, group_id: str, text: str, buttons: list[dict], reply_to="") -> str:
+        """Envía un mensaje con botones interactivos al grupo."""
+        return self.send_raw(group_id, stanza.group_button_message(self._get_group_jid(group_id), text, buttons,
+                                                                   reply_to=reply_to))
+
+    def send_link(self, group_id: str, body: str, url: str, title: str = "", description: str = "",
+                  img: str = "", site_name: str = "", reply_to="") -> str:
+        """Envía texto con previsualización de enlace al grupo."""
+        return self.send_raw(group_id, stanza.group_link_message(self._get_group_jid(group_id), body, url, title,
+                                                                 description, img, site_name, reply_to=reply_to))
 
     def send_reaction(self, group_id: str, target_msg_id: str, emoji: str) -> str:
         """Reacciona a un mensaje del grupo."""

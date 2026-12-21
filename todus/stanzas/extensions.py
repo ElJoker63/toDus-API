@@ -184,6 +184,34 @@ def button(message_id: str, title: str, command: str = "cmd_type_send", content:
     )
 
 
+def template_step(step: int, title: str, label: str = "", field_type: str = "text", min_lines: int = 1) -> dict:
+    """Un paso del formulario de un botón ``cmd_placeholder_send`` (``TemplateContent``)."""
+    return {"step": int(step), "title": title, "label": label, "type": str(field_type), "minLines": int(min_lines)}
+
+
+def button_template(placeholder: str, steps: list[dict], auto_send: bool = False) -> str:
+    """JSON ``ButtonTemplate`` para ``cmd_placeholder_send``.
+
+    Args:
+        placeholder: plantilla del mensaje final (la app sustituye los valores de cada paso).
+        steps: lista de pasos creados con :func:`template_step`.
+        auto_send: si la app envía el mensaje automáticamente al terminar.
+    """
+    return json.dumps({"msgPlaceholder": placeholder, "msgSteps": steps, "autoSend": bool(auto_send)},
+                      ensure_ascii=False, separators=(",", ":"))
+
+
+def bot_shortcut(room_id: str, label: str, btn_content: str = "", description: str = "", icon: str = "",
+                 btn_color: str = "", location: str = "location_attachment_selector", shortcut_id: int = 0,
+                 created_at: int = 0) -> str:
+    """JSON ``BotShortcut`` para botones ``cmd_add_shortcut`` (atajos de bot)."""
+    return json.dumps({
+        "id": int(shortcut_id), "roomId": room_id, "label": label, "description": description, "icon": icon,
+        "btnColor": btn_color, "btnContent": btn_content, "location": location,
+        "createAt": int(created_at or util.timestamp_ms()),
+    }, ensure_ascii=False, separators=(",", ":"))
+
+
 # ---------------------------------------------------------------------------
 # Tipos de contenido de adjuntos (Content.type en la app oficial)
 # ---------------------------------------------------------------------------

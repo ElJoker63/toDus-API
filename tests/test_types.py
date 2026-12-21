@@ -68,6 +68,10 @@ class TestButtonSize:
 class TestButtonCommand:
     def test_values(self):
         assert ButtonCommand.SEND == "cmd_type_send"
-        assert ButtonCommand.URL == "cmd_type_url"
-        assert ButtonCommand.COPY == "cmd_type_copy"
-        assert ButtonCommand.CALL == "cmd_type_call"
+        # Valores oficiales de ChatButtonsFunctionality (APK v30102)
+        assert ButtonCommand.OPEN_WEB == "cmd_open_web"
+        assert ButtonCommand.COPY_TO_CLIPBOARD == "cmd_copy_to_clipboard"
+        assert ButtonCommand.PLACEHOLDER_SEND == "cmd_placeholder_send"
+        # Alias antiguos redirigidos a los comandos reales
+        assert ButtonCommand.URL == "cmd_open_web"
+        assert ButtonCommand.COPY == "cmd_copy_to_clipboard"

@@ -40,6 +40,34 @@ client.mark_as_read("5351111111", ["id1", "id2"])
 client.delete_own_message("5351111111", "id_msg")
 ```
 
+### Botones (todos los comandos oficiales)
+
+```python
+from todus.types import ButtonCommand
+from todus.stanzas import extensions as ext
+
+client.send_button_message("5351111111", "Menú", [
+    {"text": "Enviar /start", "command": ButtonCommand.SEND, "data": "/start"},
+    {"text": "Abrir web", "command": ButtonCommand.OPEN_WEB, "data": "https://todus.cu", "size": "0.5"},
+    {"text": "Copiar código", "command": ButtonCommand.COPY_TO_CLIPBOARD, "data": "ABC123"},
+    {"text": "Escribir", "command": ButtonCommand.PLACEHOLDER, "data": "Quiero ..."},
+    {"text": "Enviar contacto", "command": ButtonCommand.PLACEHOLDER_CONTACT_SEND},
+    {"text": "Abrir pantalla", "command": ButtonCommand.OPEN_APP_SCREEN, "data": "settings"},
+    # Formulario por pasos (ButtonTemplate)
+    {"text": "Registro", "template": {
+        "placeholder": "Me llamo {1} y tengo {2} años",
+        "steps": [ext.template_step(1, "Nombre", "Tu nombre"),
+                  ext.template_step(2, "Edad", "", "number")],
+        "auto_send": True}},
+    # Atajo del bot (BotShortcut)
+    {"text": "Añadir atajo", "shortcut": {"room_id": "bot@im.todus.cu", "label": "Menú", "btn_content": "/menu"}},
+])
+client.groups.send_buttons("id_grupo", "Menú", [...])
+```
+
+Los textos de más de 8192 caracteres se fragmentan automáticamente como la app, y el
+listener reensambla los fragmentos recibidos (`chunk_fragments` en el mensaje final).
+
 ### Mensajes offline
 
 La app oficial pide los mensajes pendientes con `t:offline` y confirma su recepción con

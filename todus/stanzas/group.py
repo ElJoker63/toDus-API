@@ -537,3 +537,37 @@ def group_join_by_link_iq(link: str, msg_id: str = "") -> str:
         f"<query xmlns='td:g:join'><link>{util.escape_xml(share_id)}</link></query>"
         f"</iq>"
     )
+
+
+# --- Tipos adicionales para grupos (mismo formato que en privado, t='gc') ---
+
+def group_button_message(to: str, text: str, buttons: list[dict], msg_id: str = "", reply_to="") -> str:
+    """Mensaje con botones interactivos para grupo."""
+    from .private import button_message
+    return button_message(_muc_jid(to), text, buttons, msg_id=msg_id, reply_to=reply_to, msg_type="gc")
+
+
+def group_link_message(to: str, body: str, url: str, title: str = "", description: str = "", img: str = "",
+                       site_name: str = "", msg_id: str = "", reply_to="") -> str:
+    """Texto con previsualización de enlace para grupo."""
+    from .private import link_message
+    return link_message(_muc_jid(to), body, url, title=title, description=description, img=img,
+                        site_name=site_name, msg_id=msg_id, reply_to=reply_to, msg_type="gc")
+
+
+def group_image_message_simple(to: str, url: str, file_name: str, file_size: int, msg_id: str = "", reply_to="") -> str:
+    """Imagen sin metadatos para grupo."""
+    from .private import image_message_simple
+    return image_message_simple(_muc_jid(to), url, file_name, file_size, msg_id=msg_id, reply_to=reply_to, msg_type="gc")
+
+
+def group_chunked_messages(to: str, body: str, msg_id: str = "", reply_to="") -> list[str]:
+    """Texto largo dividido en fragmentos para grupo."""
+    from .private import chunked_messages
+    return chunked_messages(_muc_jid(to), body, msg_id=msg_id, reply_to=reply_to, msg_type="gc")
+
+
+def group_call_message(to: str, state: str, call_id: str, msg_id: str = "", body: str = "") -> str:
+    """Registro de llamada (``tcall``) en grupo."""
+    from .private import call_message
+    return call_message(_muc_jid(to), state, call_id, msg_id=msg_id, msg_type="gc", body=body)

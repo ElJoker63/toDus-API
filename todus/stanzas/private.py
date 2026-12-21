@@ -117,10 +117,24 @@ def button_message(to: str, text: str, buttons: list[dict], msg_id: str = "", re
 
     buttons_xml = ""
     for btn in buttons:
-        btn_text = util.escape_xml(btn.get("text", ""))
-        btn_cmd = btn.get("command", "cmd_type_send")
-        btn_msg = util.escape_xml(btn.get("data", ""))
-        btn_size = btn.get("size", "0.82")
+        btn_text = util.escape_xml(btn.get("text", btn.get("title", "")))
+        btn_cmd = str(btn.get("command", "cmd_type_send"))
+        data = btn.get("data", btn.get("content", ""))
+        if btn.get("template") is not None:
+            tpl = btn["template"]
+            data = tpl if isinstance(tpl, str) else _ext.button_template(
+                tpl.get("placeholder", tpl.get("msgPlaceholder", "")),
+                tpl.get("steps", tpl.get("msgSteps", [])), tpl.get("auto_send", tpl.get("autoSend", False)))
+            btn_cmd = btn.get("command", "cmd_placeholder_send")
+        if btn.get("shortcut") is not None:
+            sc = btn["shortcut"]
+            data = sc if isinstance(sc, str) else _ext.bot_shortcut(**sc)
+            btn_cmd = btn.get("command", "cmd_add_shortcut")
+        if isinstance(data, (dict, list)):
+            import json as _json
+            data = _json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        btn_msg = util.escape_xml(data)
+        btn_size = str(btn.get("size", "0.82"))
         btn_id = btn.get("id", _generate_msg_id())
         btn_desc = util.escape_xml(btn.get("description", btn.get("desc", "")))
         buttons_xml += f"<button xmlns='button:n' i='{btn_id}' mi='{mid}' btn_t='{btn_text}' btn_d='{btn_desc}' btn_cmd='{btn_cmd}' btn_msg_c='{btn_msg}' btn_size='{btn_size}'/>"
@@ -408,3 +422,24 @@ def status_existence_message(to: str, status_id: str, created_at: int = 0, is_de
         f"{_ext.status_existence(status_id, created_at=created_at, is_deleted=is_deleted)}"
         f"</m>"
     )
+
+
+def chunked_messages(to: str, body: str, msg_id: str = "", reply_to="", msg_type: str = "",
+                     chunk_size: int = 8192) -> list[str]:
+    """Divide un texto largo como ``OwnerMessageManager`` (MAX_MSG_TEXT_SIZE = 8192).
+
+    Si el texto cabe en un mensaje devuelve una sola stanza normal. Si no, cada
+    fragmento lleva un id nuevo y ``<chunk msgId='{id_original}' index='1..N' total='N'/>``.
+    """
+    import uuid
+    mtype = msg_type or ("gc" if "muclight" in to else "c")
+    mid = msg_id or _generate_msg_id()
+    if len(body) <= chunk_size:
+        return [message(to, body, msg_id=mid, reply_to=reply_to, msg_type=mtype)]
+    parts = [body[i:i + chunk_size] for i in range(0, len(body), chunk_size)]
+    total = len(parts)
+    return [
+        chunk_message(to, part, mid, idx, total, msg_id=uuid.uuid4().hex,
+                      reply_to=reply_to if idx == 1 else "", msg_type=mtype)
+        for idx, part in enumerate(parts, start=1)
+    ]
