@@ -6,7 +6,7 @@ import secrets
 import string
 import hashlib
 import os
-from base64 import b64decode
+from base64 import b64decode, urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 
 
@@ -202,3 +202,48 @@ def sanitize_filename(filename: str, file_type: int = 0) -> str:
 def md5(text: str) -> str:
     """Calcula el hash MD5 de un texto."""
     return hashlib.md5(str(text).encode("utf-8")).hexdigest()
+
+
+def b64_encode_app(data: str | bytes) -> str:
+    """Base64 tal como lo genera ``Base64Util.encodedMessage`` de la app oficial.
+
+    La app usa ``android.util.Base64`` con el flag ``URL_SAFE`` (``-`` y ``_``
+    en lugar de ``+`` y ``/``, con relleno ``=``). Los clientes oficiales
+    decodifican con el mismo flag, por lo que el Base64 estándar puede fallar.
+    """
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    return urlsafe_b64encode(data).decode("ascii")
+
+
+def b64_decode_app(data: str | bytes, as_text: bool = True):
+    """Decodifica Base64 tolerante (URL-safe o estándar, con o sin relleno/saltos)."""
+    if data is None:
+        return "" if as_text else b""
+    if isinstance(data, bytes):
+        data = data.decode("ascii", errors="ignore")
+    clean = "".join(str(data).split()).replace("+", "-").replace("/", "_")
+    clean += "=" * (-len(clean) % 4)
+    try:
+        raw = urlsafe_b64decode(clean)
+    except Exception:
+        return "" if as_text else b""
+    return raw.decode("utf-8", errors="replace") if as_text else raw
+
+
+def channel_jid(channel: str) -> str:
+    """Normaliza un id de canal al JID que usa la app oficial (``id@ch``)."""
+    if not channel:
+        return ""
+    channel = str(channel).strip()
+    for legacy in ("@ch.todus.cu", "@ch.im.todus.cu"):
+        if channel.endswith(legacy):
+            return channel[: -len(legacy)] + "@ch"
+    return channel if "@" in channel else f"{channel}@ch"
+
+
+def muc_jid(group: str) -> str:
+    """Normaliza un id de grupo a ``id@muclight.im.todus.cu``."""
+    if not group:
+        return ""
+    return group if "@" in group else f"{group}@muclight.im.todus.cu"

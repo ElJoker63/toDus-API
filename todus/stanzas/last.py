@@ -1,9 +1,12 @@
-"""Generadores de stanzas para Última Vez (Last Seen) de ToDus."""
+"""Stanzas de Última conexión de ToDus (``LastIQ`` oficial)."""
 
 from .utils import build_iq
 
+
 def get_last_seen(jid: str) -> str:
-    """Obtiene la última vez de conexión de un usuario."""
-    # ToDus usa el JID del usuario como 'to' para esta consulta
+    """Última conexión de un usuario (``todus:last:2`` dirigido a su JID).
+
+    Respuesta: atributo ``last`` (milisegundos; ``-1`` si está oculto/en línea).
+    """
     query = "<query xmlns='todus:last:2'/>"
     return build_iq("get", jid, query)

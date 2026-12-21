@@ -2,6 +2,8 @@
 
 import hashlib
 from .. import util
+from .extensions import reply_element, mentions_xml
+from . import extensions as _ext
 
 
 def _generate_msg_id() -> str:
@@ -9,16 +11,24 @@ def _generate_msg_id() -> str:
     return hashlib.md5(util.generate_token(16).encode()).hexdigest()
 
 
-def message(to: str, body: str, msg_id: str = "", reply_to: str = "", msg_type: str = "c") -> str:
-    """Stanza <m> de ToDus para chat privado."""
+def message(to: str, body: str, msg_id: str = "", reply_to: str = "", msg_type: str = "c",
+            mentions: list[dict] | None = None, extra_xml: str = "") -> str:
+    """Stanza <m> de ToDus para chat privado.
+
+    Args:
+        mentions: lista opcional de ``{"user": jid_o_tel, "offset": int, "length": int}``.
+        extra_xml: extensiones adicionales ya serializadas (p.ej. ``link_info``).
+    """
     mid = msg_id or _generate_msg_id()
     body_esc = util.escape_xml(body)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
         f"{reply_xml}"
         f"<b>{body_esc}</b>"
+        f"{mentions_xml(mentions)}"
+        f"{extra_xml}"
         f"</m>"
     )
 
@@ -27,7 +37,7 @@ def edit_message(to: str, new_body: str, original_msg_id: str, edit_id: str = ""
     """Edita un mensaje existente en chat privado."""
     eid = edit_id or _generate_msg_id()
     body_esc = util.escape_xml(new_body)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, 'c')
     return (
         f"<m o='{to}' t='c' i='{original_msg_id}' xmlns='jc'>"
         f"<edited xmlns='edited:n' i='{eid}' mi='{original_msg_id}'/>"
@@ -44,7 +54,7 @@ def file_message(to: str, url: str, file_type: int, caption: str = "", msg_id: s
     fid = _generate_msg_id()
     cap_esc = util.escape_xml(caption)
     name_esc = util.escape_xml(file_name)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -71,7 +81,7 @@ def image_message(to: str, url: str, file_name: str, file_size: int, width: int 
     if height > 0:
         wh_attrs += f" he='{height}'"
 
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -89,7 +99,7 @@ def image_message_simple(to: str, url: str, file_name: str, file_size: int, msg_
     name_esc = util.escape_xml(file_name)
     url_esc = util.escape_xml(url)
 
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -112,9 +122,10 @@ def button_message(to: str, text: str, buttons: list[dict], msg_id: str = "", re
         btn_msg = util.escape_xml(btn.get("data", ""))
         btn_size = btn.get("size", "0.82")
         btn_id = btn.get("id", _generate_msg_id())
-        buttons_xml += f"<button xmlns='button:n' i='{btn_id}' mi='{mid}' btn_t='{btn_text}' btn_cmd='{btn_cmd}' btn_msg_c='{btn_msg}' btn_size='{btn_size}'/>"
+        btn_desc = util.escape_xml(btn.get("description", btn.get("desc", "")))
+        buttons_xml += f"<button xmlns='button:n' i='{btn_id}' mi='{mid}' btn_t='{btn_text}' btn_d='{btn_desc}' btn_cmd='{btn_cmd}' btn_msg_c='{btn_msg}' btn_size='{btn_size}'/>"
 
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -130,7 +141,7 @@ def contact_message(to: str, contact_id: str, contact_name: str, contact_phone: 
     mid = msg_id or _generate_msg_id()
     name_esc = util.escape_xml(contact_name)
     phone_esc = util.escape_xml(contact_phone)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -147,7 +158,7 @@ def sticker_message(to: str, sticker_id: str, sticker_name: str, sticker_pack: s
     name_esc = util.escape_xml(sticker_name)
     pack_esc = util.escape_xml(sticker_pack)
     hash_esc = util.escape_xml(sticker_hash)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -166,7 +177,7 @@ def video_message(to: str, url: str, video_id: str, file_name: str, file_size: i
 
     body_tag = "<b/>" if not info_text else f"<b>{util.escape_xml(info_text)}</b>"
 
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -182,7 +193,7 @@ def delete_message(to: str, message_id: str, msg_id: str = "", msg_type: str = "
     mid = msg_id or message_id
     did = _generate_msg_id()
     body_xml = f"<b>{util.escape_xml(body)}</b>" if body or not media_xml else "<b/>"
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -199,7 +210,7 @@ def location_message(to: str, lat: float, lon: float, zoom: float = 11.0, text: 
     mid = msg_id or _generate_msg_id()
     lid = _generate_msg_id()
     text_esc = util.escape_xml(text)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, 'c')
     return (
         f"<m o='{to}' t='c' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -217,7 +228,7 @@ def event_message(to: str, event_id: str, title: str, start: int, end: int, all_
     ad_str = "true" if all_day else "false"
     title_esc = util.escape_xml(title)
     ics_esc = util.escape_xml(ics_data)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, 'c')
     return (
         f"<m o='{to}' t='c' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -236,7 +247,7 @@ def voice_message(to: str, url: str, voice_id: str, file_size: int, duration: in
     vid = voice_id or _generate_msg_id()
     url_esc = util.escape_xml(url)
     ws_esc = util.escape_xml(wave_sample)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -253,7 +264,7 @@ def audio_message(to: str, url: str, audio_id: str, file_name: str, file_size: i
     aid = audio_id or _generate_msg_id()
     name_esc = util.escape_xml(file_name)
     url_esc = util.escape_xml(url)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -271,7 +282,7 @@ def gif_message(to: str, url: str, gif_id: str, file_name: str, file_size: int, 
     name_esc = util.escape_xml(file_name)
     url_esc = util.escape_xml(url)
     tnail = util.escape_xml(thumbnail) if thumbnail else ""
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     wh_attrs = ""
     if width > 0:
         wh_attrs += f" w='{width}'"
@@ -291,7 +302,7 @@ def forward_message(to: str, original_from: str, original_id: str, msg_id: str =
     """Stanza para reenviar un mensaje existente."""
     mid = msg_id or _generate_msg_id()
     rid = _generate_msg_id()
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
@@ -318,23 +329,81 @@ def chunk_message(to: str, body: str, chunk_msg: str, chunk_index: int, chunk_to
     """Stanza con fragmento de mensaje grande (chunk)."""
     mid = msg_id or _generate_msg_id()
     body_esc = util.escape_xml(body)
-    reply_xml = f"<reply xmlns='reply:n' mi='{reply_to}'/>" if reply_to else ""
+    reply_xml = reply_element(to, reply_to, msg_type)
     return (
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
         f"{reply_xml}"
-        f"<chunk xmlns='msg:fragment:n' msg='{chunk_msg}' index='{chunk_index}' total='{chunk_total}'/>"
+        f"<chunk xmlns='msg:fragment:n' msgId='{util.escape_xml(chunk_msg)}' index='{chunk_index}' total='{chunk_total}'/>"
         f"<b>{body_esc}</b>"
         f"</m>"
     )
 
 
-def refresh_todus_id(new_todus_id: str, msg_id: str = "") -> str:
-    """Stanza para refrescar/cambiar el ID de ToDus."""
+def refresh_todus_id(new_todus_id: str, msg_id: str = "", user_id: str = "", to: str = "") -> str:
+    """Stanza para refrescar/cambiar el ID de ToDus (``refresht:n``)."""
+    mid = msg_id or _generate_msg_id()
+    to_attr = f" o='{to}'" if to else ""
+    user_attr = f" user_id='{util.escape_xml(user_id)}'" if user_id else ""
+    return (
+        f"<m{to_attr} t='c' i='{mid}' xmlns='jc'>"
+        f"<refresht xmlns='refresht:n'{user_attr} todus_id='{util.escape_xml(new_todus_id)}'/>"
+        f"<b/>"
+        f"</m>"
+    )
+
+
+def reaction_message(to: str, entity_msg_id: str, emoji: str, msg_id: str = "", msg_type: str = "",
+                     reaction_id: str = "", created_at: int = 0) -> str:
+    """Reacción (emoji) a un mensaje existente (``reaction:n``).
+
+    Pasar ``emoji=""`` elimina la reacción previa.
+    """
+    mid = msg_id or _generate_msg_id()
+    mtype = msg_type or ("gc" if "muclight" in to else "c")
+    return (
+        f"<m o='{to}' t='{mtype}' i='{mid}' xmlns='jc'>"
+        f"<k xmlns='x8'/>"
+        f"{_ext.reaction(mid, entity_msg_id, emoji, reaction_id=reaction_id, created_at=created_at)}"
+        f"<b/>"
+        f"</m>"
+    )
+
+
+def call_message(to: str, state: str, call_id: str, msg_id: str = "", msg_type: str = "c", body: str = "") -> str:
+    """Mensaje de registro de llamada (``tcall:n``) como el que inserta ``CallManager``."""
+    mid = msg_id or _generate_msg_id()
+    body_tag = f"<b>{util.escape_xml(body)}</b>" if body else "<b/>"
+    return (
+        f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
+        f"<k xmlns='x8'/>"
+        f"{_ext.call(mid, state, call_id)}"
+        f"{body_tag}"
+        f"</m>"
+    )
+
+
+def link_message(to: str, body: str, url: str, title: str = "", description: str = "", img: str = "",
+                 site_name: str = "", msg_id: str = "", reply_to: str = "", msg_type: str = "c") -> str:
+    """Mensaje de texto con previsualización de enlace (``linkInfo:n``)."""
+    mid = msg_id or _generate_msg_id()
+    extra = _ext.link_info(mid, url=url, title=title, description=description, img=img, site_name=site_name)
+    return message(to, body, msg_id=mid, reply_to=reply_to, msg_type=msg_type, extra_xml=extra)
+
+
+def mention_message(to: str, body: str, mentions: list[dict], msg_id: str = "", reply_to: str = "",
+                    msg_type: str = "") -> str:
+    """Mensaje de texto con menciones (``mention:n``)."""
+    mtype = msg_type or ("gc" if "muclight" in to else "c")
+    return message(to, body, msg_id=msg_id, reply_to=reply_to, msg_type=mtype, mentions=mentions)
+
+
+def status_existence_message(to: str, status_id: str, created_at: int = 0, is_deleted: bool = False,
+                             msg_id: str = "") -> str:
+    """Notifica la existencia/borrado de un estado (``statusexistence:n``)."""
     mid = msg_id or _generate_msg_id()
     return (
-        f"<m t='c' i='{mid}' xmlns='jc'>"
-        f"<refresht xmlns='refresht:n' todus_id='{util.escape_xml(new_todus_id)}'/>"
-        f"<b/>"
+        f"<m o='{to}' t='c' i='{mid}' xmlns='jc'>"
+        f"{_ext.status_existence(status_id, created_at=created_at, is_deleted=is_deleted)}"
         f"</m>"
     )

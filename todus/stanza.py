@@ -21,6 +21,11 @@ from .stanzas.private import (
     deleted_owner_message,
     chunk_message,
     refresh_todus_id,
+    reaction_message,
+    call_message,
+    link_message,
+    mention_message,
+    status_existence_message,
 )
 
 from .stanzas.group import (
@@ -44,10 +49,27 @@ from .stanzas.group import (
     group_list_paginated_iq,
     group_promote_admin_iq,
     group_demote_admin_iq,
+    group_create_iq,
+    group_change_config_iq,
+    group_add_members_iq,
+    group_expel_member_iq,
+    group_join_by_link_iq,
+    group_leave_iq,
+    group_get_link_iq,
+    group_set_link_iq,
+    group_get_members_iq,
+    group_set_members_iq,
+    group_update_name,
+    group_update_subject,
+    group_update_avatar,
+    group_update_avatar_thumbnail,
 )
 
 from .stanzas.presence import (
     presence,
+    presence_online,
+    presence_away,
+    presence_unavailable,
     muc_presence,
     muc_unavailable,
 )
@@ -58,6 +80,8 @@ from .stanzas.utils import (
     chat_state,
     receipt,
     read_receipt,
+    acknowledged_receipt,
+    markers,
     ack,
     keepalive,
     stream_open,
@@ -65,10 +89,16 @@ from .stanzas.utils import (
     stream_close,
     sasl_auth,
     bind,
+    session,
+    sm_enable,
+    sm_request,
+    sm_answer,
     mam_query,
+    offline_query,
+    offline_delete,
     upload_query,
     download_query,
 )
 
 from .stanzas import block, privacy, status, last, profile, channels
-from .stanzas import roster, push, version, channel_admin
+from .stanzas import roster, push, version, channel_admin, extensions

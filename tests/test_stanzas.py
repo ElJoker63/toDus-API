@@ -151,20 +151,23 @@ class TestDownloadQuery:
 class TestChatState:
     def test_composing(self):
         xml = stanza.chat_state("user@im.todus.cu", "composing", msg_id="cs1")
-        assert "csp xmlns='uc1'" in xml
+        # App oficial: ChatStateToDus.csc = composing (XMPPDataSource.sendTyping(true))
+        assert "csc xmlns='uc1'" in xml
 
     def test_paused(self):
         xml = stanza.chat_state("user@im.todus.cu", "paused", msg_id="cs2")
-        assert "csc xmlns='uc1'" in xml
+        assert "csp xmlns='uc1'" in xml
 
 
 class TestReceipt:
     def test_delivery(self):
         xml = stanza.receipt("user@im.todus.cu", "msg1", receipt_id="r1")
-        assert "dd xmlns='x8'" in xml
+        # ChatMarkersElements$ReceivedExtension -> "rd"
+        assert "rd xmlns='x8'" in xml
         assert "i='msg1'" in xml
 
     def test_read(self):
         xml = stanza.read_receipt("user@im.todus.cu", "msg2", receipt_id="r2")
-        assert "rd xmlns='x8'" in xml
+        # ChatMarkersElements$DisplayedExtension -> "dd"
+        assert "dd xmlns='x8'" in xml
         assert "i='msg2'" in xml

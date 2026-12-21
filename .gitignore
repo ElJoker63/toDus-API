@@ -42,3 +42,6 @@ send_delete_example.py
 *.txt
 raw_sniff_*.txt
 /.venv_test
+
+# Caché local generada por el cliente/tests
+*.db
