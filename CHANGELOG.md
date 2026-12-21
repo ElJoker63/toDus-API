@@ -5,7 +5,7 @@ Todos los cambios notables en este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.7.0] - 2026-12-20
 Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada).
 
 ### Fixed
