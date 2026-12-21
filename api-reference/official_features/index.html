@@ -1,0 +1,1509 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cliente Python para ToDus (API no oficial).">
+      
+      
+        <meta name="author" content="ElJoker63">
+      
+      
+      
+        <link rel="prev" href="../events_queue/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="https://raw.githubusercontent.com/ElJoker63/toDus-API/main/examples/avatar.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Funciones de la app oficial - toDus-API</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#funciones-de-la-app-oficial-v30102" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="toDus-API" class="md-header__button md-logo" aria-label="toDus-API" data-md-component="logo">
+      
+  <img src="https://raw.githubusercontent.com/ElJoker63/toDus-API/main/examples/avatar.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            toDus-API
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Funciones de la app oficial
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Cambiar al modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar al modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="red"  aria-label="Cambiar al modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar al modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ElJoker63/toDus-API" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ElJoker63/toDus-API
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+  Empezando
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../client/" class="md-tabs__link">
+          
+  
+  
+  Referencia de la API
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="toDus-API" class="md-nav__button md-logo" aria-label="toDus-API" data-md-component="logo">
+      
+  <img src="https://raw.githubusercontent.com/ElJoker63/toDus-API/main/examples/avatar.png" alt="logo">
+
+    </a>
+    toDus-API
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ElJoker63/toDus-API" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ElJoker63/toDus-API
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Empezando
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Empezando
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeros Pasos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia de la API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia de la API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliente Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../messages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mensajería
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../groups_channels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grupos y Canales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archivos y Medios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../profile_presence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Perfil y Presencia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Estados (Historias)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../blocks_privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bloqueos y Privacidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Llamadas (WebRTC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avanzado (Ubicación, Last)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events_queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eventos, Colas y Rate Limit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Funciones de la app oficial
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Funciones de la app oficial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#mensajeria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mensajería
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mensajería">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#botones-todos-los-comandos-oficiales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Botones (todos los comandos oficiales)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mensajes-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mensajes offline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nuevos-campos-al-recibir-mensajes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nuevos campos al recibir mensajes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presencia
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grupos-muc-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grupos (MUC Light)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#canales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contactos-roster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contactos (roster)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#privacidad-y-bloqueos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privacidad y bloqueos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#otros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Otros
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#estados-historias-con-formato-oficial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estados (historias) con formato oficial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamadas-senalizacion-webrtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Llamadas (señalización WebRTC)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notificaciones-entrantes-adicionales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notificaciones entrantes adicionales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REST
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#mensajeria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mensajería
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mensajería">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#botones-todos-los-comandos-oficiales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Botones (todos los comandos oficiales)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mensajes-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mensajes offline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nuevos-campos-al-recibir-mensajes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nuevos campos al recibir mensajes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#presencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Presencia
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grupos-muc-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grupos (MUC Light)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#canales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contactos-roster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contactos (roster)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#privacidad-y-bloqueos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privacidad y bloqueos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#otros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Otros
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#estados-historias-con-formato-oficial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estados (historias) con formato oficial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamadas-senalizacion-webrtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Llamadas (señalización WebRTC)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notificaciones-entrantes-adicionales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notificaciones entrantes adicionales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REST
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="funciones-de-la-app-oficial-v30102">Funciones de la app oficial (v30102)</h1>
+<p>Esta página documenta las funciones añadidas o corregidas tras comparar la librería con la
+APK oficial <code>cu.todus.android</code> (versión 30102). Todos los formatos de stanzas, namespaces,
+destinos (<code>o</code>) y atributos coinciden con las clases <code>cu.todus.android.xmpp.*</code> de la app.</p>
+<h2 id="mensajeria">Mensajería</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">client</span> <span class="o">=</span> <span class="n">ToDusClient2</span><span class="p">(</span><span class="s2">"5350000000"</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">client</span><span class="o">.</span><span class="n">login</span><span class="p">()</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Responder citando el mensaje original (XEP-0297 &lt;forwarded&gt;, igual que la app)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">client</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"¡De acuerdo!"</span><span class="p">,</span> <span class="n">reply_to</span><span class="o">=</span><span class="p">{</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"id_del_mensaje_original"</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"body"</span><span class="p">:</span> <span class="s2">"texto original"</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"from"</span><span class="p">:</span> <span class="s2">"5351111111"</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">})</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Reacciones (emoji vacío = quitar reacción)</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">client</span><span class="o">.</span><span class="n">send_reaction</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"id_del_mensaje"</span><span class="p">,</span> <span class="s2">"👍"</span><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Menciones (offset/length sobre el cuerpo)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">client</span><span class="o">.</span><span class="n">send_mention_message</span><span class="p">(</span><span class="s2">"id_grupo"</span><span class="p">,</span> <span class="s2">"@Juan mira esto"</span><span class="p">,</span> <span class="p">[</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="p">{</span><span class="s2">"user"</span><span class="p">:</span> <span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"length"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">])</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Enlace con previsualización (linkInfo); auto_preview usa v3/preview</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">client</span><span class="o">.</span><span class="n">send_link_message</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"Mira https://todus.cu"</span><span class="p">,</span> <span class="s2">"https://todus.cu"</span><span class="p">,</span> <span class="n">auto_preview</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Indicador de escritura (csc = escribiendo, csp = pausa)</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">client</span><span class="o">.</span><span class="n">send_typing</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">client</span><span class="o">.</span><span class="n">send_typing</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Marcadores: rd = entregado, dd = leído</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">client</span><span class="o">.</span><span class="n">mark_as_delivered</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"id_msg"</span><span class="p">)</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">client</span><span class="o">.</span><span class="n">mark_as_read</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"id1"</span><span class="p">,</span> <span class="s2">"id2"</span><span class="p">])</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># Borrar un mensaje solo para mí (deletedowner)</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">client</span><span class="o">.</span><span class="n">delete_own_message</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"id_msg"</span><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="botones-todos-los-comandos-oficiales">Botones (todos los comandos oficiales)</h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">todus.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">ButtonCommand</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">todus.stanzas</span><span class="w"> </span><span class="kn">import</span> <span class="n">extensions</span> <span class="k">as</span> <span class="n">ext</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">client</span><span class="o">.</span><span class="n">send_button_message</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"Menú"</span><span class="p">,</span> <span class="p">[</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Enviar /start"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">SEND</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"/start"</span><span class="p">},</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Abrir web"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">OPEN_WEB</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"https://todus.cu"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"0.5"</span><span class="p">},</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Copiar código"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">COPY_TO_CLIPBOARD</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"ABC123"</span><span class="p">},</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Escribir"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">PLACEHOLDER</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"Quiero ..."</span><span class="p">},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Enviar contacto"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">PLACEHOLDER_CONTACT_SEND</span><span class="p">},</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Abrir pantalla"</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="n">ButtonCommand</span><span class="o">.</span><span class="n">OPEN_APP_SCREEN</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"settings"</span><span class="p">},</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="c1"># Formulario por pasos (ButtonTemplate)</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Registro"</span><span class="p">,</span> <span class="s2">"template"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="s2">"placeholder"</span><span class="p">:</span> <span class="s2">"Me llamo </span><span class="si">{1}</span><span class="s2"> y tengo </span><span class="si">{2}</span><span class="s2"> años"</span><span class="p">,</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="s2">"steps"</span><span class="p">:</span> <span class="p">[</span><span class="n">ext</span><span class="o">.</span><span class="n">template_step</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Nombre"</span><span class="p">,</span> <span class="s2">"Tu nombre"</span><span class="p">),</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                  <span class="n">ext</span><span class="o">.</span><span class="n">template_step</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Edad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">)],</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="s2">"auto_send"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}},</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="c1"># Atajo del bot (BotShortcut)</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Añadir atajo"</span><span class="p">,</span> <span class="s2">"shortcut"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"room_id"</span><span class="p">:</span> <span class="s2">"bot@im.todus.cu"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="s2">"Menú"</span><span class="p">,</span> <span class="s2">"btn_content"</span><span class="p">:</span> <span class="s2">"/menu"</span><span class="p">}},</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">])</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">client</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">send_buttons</span><span class="p">(</span><span class="s2">"id_grupo"</span><span class="p">,</span> <span class="s2">"Menú"</span><span class="p">,</span> <span class="p">[</span><span class="o">...</span><span class="p">])</span>
+</span></code></pre></div>
+<p>Los textos de más de 8192 caracteres se fragmentan automáticamente como la app, y el
+listener reensambla los fragmentos recibidos (<code>chunk_fragments</code> en el mensaje final).</p>
+<h3 id="mensajes-offline">Mensajes offline</h3>
+<p>La app oficial pide los mensajes pendientes con <code>t:offline</code> y confirma su recepción con
+<code>t:offline:del</code>. <code>listen_messages()</code> lo hace automáticamente (<code>fetch_offline=True</code>).
+También puedes descargarlos manualmente:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">pendientes</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">fetch_offline_messages</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Cada mensaje recibido se confirma con el ACK oficial <code>&lt;tdack mi='id' o='tu_jid'/&gt;</code>.</p>
+<h3 id="nuevos-campos-al-recibir-mensajes">Nuevos campos al recibir mensajes</h3>
+<p><code>parse_todus_message()</code> añade: <code>reply</code>, <code>reply_to</code>, <code>mentions</code>, <code>reaction</code>, <code>call</code>,
+<code>link_info</code>, <code>stream_video</code>, <code>status_existence</code>, <code>pub_edited</code>, <code>pubs_deleted</code>,
+<code>group_config</code>, <code>group_affiliations</code>, <code>markers</code>, <code>delay_stamp</code>, <code>refresh_user_id</code>,
+<code>sticker_url</code>, <code>sticker_json</code>, <code>edited_message_id</code>.</p>
+<h2 id="presencia">Presencia</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">client</span><span class="o">.</span><span class="n">set_online</span><span class="p">()</span>      <span class="c1"># &lt;show&gt;chat&lt;/show&gt;</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">client</span><span class="o">.</span><span class="n">set_away</span><span class="p">()</span>        <span class="c1"># &lt;show&gt;xa&lt;/show&gt;</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">client</span><span class="o">.</span><span class="n">set_unavailable</span><span class="p">()</span>
+</span></code></pre></div>
+<h2 id="grupos-muc-light">Grupos (MUC Light)</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">g</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">groups</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">res</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"Mi grupo"</span><span class="p">,</span> <span class="n">members</span><span class="o">=</span><span class="p">[</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"5352222222"</span><span class="p">],</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"Descripción"</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">gid</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"group_id"</span><span class="p">]</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">g</span><span class="o">.</span><span class="n">add_members</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="p">[</span><span class="s2">"5353333333"</span><span class="p">])</span>          <span class="c1"># td:g:add_occupant</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">g</span><span class="o">.</span><span class="n">promote_admin</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">)</span>          <span class="c1"># td:g:promote</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">g</span><span class="o">.</span><span class="n">demote_admin</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">)</span>           <span class="c1"># td:g:demote</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">g</span><span class="o">.</span><span class="n">expel_member</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="s2">"5352222222"</span><span class="p">)</span>           <span class="c1"># x11 affiliation='none'</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">g</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="s2">"Nuevo nombre"</span><span class="p">)</span>             <span class="c1"># x10 (ChangeGroupConfigsIQ)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">g</span><span class="o">.</span><span class="n">set_avatar</span><span class="p">(</span><span class="n">gid</span><span class="p">,</span> <span class="n">url_foto</span><span class="p">,</span> <span class="n">url_miniatura</span><span class="p">)</span>  <span class="c1"># x10 picture / picture_thumbnail_url</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">g</span><span class="o">.</span><span class="n">get_members_list</span><span class="p">(</span><span class="n">gid</span><span class="p">)</span>                     <span class="c1"># {jid: afiliación}</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">g</span><span class="o">.</span><span class="n">get_invite_link_sync</span><span class="p">(</span><span class="n">gid</span><span class="p">)</span>                 <span class="c1"># x14 -&gt; https://chat.todus.cu/&lt;share-id&gt;</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">g</span><span class="o">.</span><span class="n">join_by_link</span><span class="p">(</span><span class="s2">"https://chat.todus.cu/&lt;share-id&gt;"</span><span class="p">)</span>  <span class="c1"># td:g:join</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">g</span><span class="o">.</span><span class="n">get_group_info_by_id</span><span class="p">(</span><span class="n">gid</span><span class="p">)[</span><span class="s2">"info"</span><span class="p">]</span>         <span class="c1"># td:g:info_by_id (JSON decodificado)</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">g</span><span class="o">.</span><span class="n">get_all_groups</span><span class="p">()</span>                          <span class="c1"># todus:muclight:my_mucs:2 paginado</span>
+</span></code></pre></div>
+<p>Afiliaciones oficiales: <code>owner</code>, <code>admin</code>, <code>member</code>, <code>none</code>.</p>
+<h2 id="canales">Canales</h2>
+<p>Los JID de canal tienen la forma <code>&lt;id&gt;@ch</code>. Las publicaciones se codifican en Base64 URL-safe.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">client</span><span class="o">.</span><span class="n">subscribe_channel</span><span class="p">(</span><span class="s2">"micanal"</span><span class="p">)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">client</span><span class="o">.</span><span class="n">publish_text_to_channel</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"Hola suscriptores"</span><span class="p">)</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">client</span><span class="o">.</span><span class="n">get_channel_publications</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">)[</span><span class="s2">"publications"</span><span class="p">]</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">client</span><span class="o">.</span><span class="n">get_channel_info_by_id</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">)[</span><span class="s2">"info"</span><span class="p">]</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">client</span><span class="o">.</span><span class="n">get_channel_subscribers</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">client</span><span class="o">.</span><span class="n">get_channel_admins</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">client</span><span class="o">.</span><span class="n">promote_channel_admin</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">,</span> <span class="n">rights</span><span class="o">=</span><span class="p">[</span><span class="s2">"publish"</span><span class="p">])</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">client</span><span class="o">.</span><span class="n">set_channel_admin_rights</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"publish"</span><span class="p">,</span> <span class="s2">"edit"</span><span class="p">])</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">client</span><span class="o">.</span><span class="n">demote_channel_admin</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">client</span><span class="o">.</span><span class="n">edit_channel_info</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Nombre"</span><span class="p">,</span> <span class="n">link</span><span class="o">=</span><span class="s2">"micanal"</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"..."</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">client</span><span class="o">.</span><span class="n">edit_channel_publication</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"pub_id"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"first"</span><span class="p">:</span> <span class="p">{</span><span class="o">...</span><span class="p">},</span> <span class="s2">"second"</span><span class="p">:</span> <span class="p">[]})</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">client</span><span class="o">.</span><span class="n">delete_channel_publications</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pub1"</span><span class="p">,</span> <span class="s2">"pub2"</span><span class="p">])</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">client</span><span class="o">.</span><span class="n">add_channel_subscribers</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"5351111111"</span><span class="p">])</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">client</span><span class="o">.</span><span class="n">remove_channel_subscriber</span><span class="p">(</span><span class="s2">"micanal@ch"</span><span class="p">,</span> <span class="s2">"5351111111"</span><span class="p">)</span>
+</span></code></pre></div>
+<h2 id="contactos-roster">Contactos (roster)</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">client</span><span class="o">.</span><span class="n">get_full_roster</span><span class="p">()</span>                       <span class="c1"># todus:roster:list:2 paginado</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">client</span><span class="o">.</span><span class="n">sync_contacts</span><span class="p">({</span><span class="s2">"5351111111"</span><span class="p">:</span> <span class="s2">"Juan"</span><span class="p">})</span>   <span class="c1"># todus:roster:update (CBOR + Base64)</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">client</span><span class="o">.</span><span class="n">delete_contacts</span><span class="p">([</span><span class="s2">"5351111111"</span><span class="p">])</span>         <span class="c1"># todus:roster:delete</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">client</span><span class="o">.</span><span class="n">get_roster_hash</span><span class="p">()</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">client</span><span class="o">.</span><span class="n">get_roster_version</span><span class="p">()</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">client</span><span class="o">.</span><span class="n">get_users_info</span><span class="p">([</span><span class="s2">"5351111111"</span><span class="p">])[</span><span class="s2">"users"</span><span class="p">]</span>
+</span></code></pre></div>
+<h2 id="privacidad-y-bloqueos">Privacidad y bloqueos</h2>
+<p>Valores oficiales: <code>all</code>, <code>contacts</code>, <code>none</code> (se aceptan <code>everyone</code>/<code>nobody</code> como alias).</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">client</span><span class="o">.</span><span class="n">set_profile_privacy</span><span class="p">(</span><span class="n">profile_photo</span><span class="o">=</span><span class="s2">"contacts"</span><span class="p">,</span> <span class="n">last</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">client</span><span class="o">.</span><span class="n">set_group_privacy</span><span class="p">(</span><span class="s2">"contacts"</span><span class="p">,</span> <span class="n">exceptions</span><span class="o">=</span><span class="p">[</span><span class="s2">"5351111111"</span><span class="p">])</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">client</span><span class="o">.</span><span class="n">get_block_list</span><span class="p">()</span>   <span class="c1"># atributo blist</span>
+</span></code></pre></div>
+<h2 id="otros">Otros</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">client</span><span class="o">.</span><span class="n">register_push_token</span><span class="p">(</span><span class="n">firebase_token</span><span class="p">)</span>  <span class="c1"># todus:fb:push</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">client</span><span class="o">.</span><span class="n">get_update_info</span><span class="p">()</span>                    <span class="c1"># todus:version:getupdateinfo</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">client</span><span class="o">.</span><span class="n">get_turn_credentials</span><span class="p">()</span>               <span class="c1"># todus:turn:cred (JSON decodificado)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">client</span><span class="o">.</span><span class="n">get_last_seen</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">)[</span><span class="s2">"last"</span><span class="p">]</span>  <span class="c1"># milisegundos, -1 si no disponible</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">client</span><span class="o">.</span><span class="n">get_people_near</span><span class="p">()</span>                    <span class="c1"># tnearp:find con distancia/alias/foto</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">client</span><span class="o">.</span><span class="n">check_credentials</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>   <span class="c1"># v2/auth/check</span>
+</span></code></pre></div>
+<h2 id="estados-historias-con-formato-oficial">Estados (historias) con formato oficial</h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">client</span><span class="o">.</span><span class="n">publish_text_status</span><span class="p">(</span><span class="s2">"Hola a todos"</span><span class="p">,</span> <span class="n">background_color</span><span class="o">=-</span><span class="mi">14575885</span><span class="p">)</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">client</span><span class="o">.</span><span class="n">publish_image_status</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"foto.jpg"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">(),</span> <span class="n">text</span><span class="o">=</span><span class="s2">"Mi foto"</span><span class="p">)</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">client</span><span class="o">.</span><span class="n">publish_video_status</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">thumbnail</span><span class="o">=</span><span class="n">blurhash</span><span class="p">)</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">client</span><span class="o">.</span><span class="n">get_status</span><span class="p">(</span><span class="n">status_id</span><span class="p">)[</span><span class="s2">"content"</span><span class="p">]</span>  <span class="c1"># StatusContent decodificado</span>
+</span></code></pre></div>
+<h2 id="llamadas-senalizacion-webrtc">Llamadas (señalización WebRTC)</h2>
+<p>Comandos oficiales: <code>CALL</code>, <code>PICKED</code>, <code>OFFER</code>, <code>ANSWER</code>, <code>ICE</code>, <code>CONFIG</code>, <code>REJECT</code>, <code>END</code>,
+<code>CHECKING_REQUEST</code>, <code>CHECKING_RESPONSE</code>. El <code>content</code> es un <code>CallContent</code> en JSON+Base64.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">client</span><span class="o">.</span><span class="n">start_call</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="n">video</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">client</span><span class="o">.</span><span class="n">send_call_offer</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="n">sdp</span><span class="p">)</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">client</span><span class="o">.</span><span class="n">send_ice_candidate</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="n">candidate</span><span class="p">)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">client</span><span class="o">.</span><span class="n">send_call_config</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">,</span> <span class="s2">"MIC"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">client</span><span class="o">.</span><span class="n">end_call</span><span class="p">(</span><span class="s2">"5351111111"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Las señales entrantes llegan al callback de <code>listen_messages()</code> con <code>msg["call_status"]["decoded"]</code>.</p>
+<h2 id="notificaciones-entrantes-adicionales">Notificaciones entrantes adicionales</h2>
+<ul>
+<li><code>offline_end</code>: fin de la entrega de mensajes offline (<code>&lt;todus_end_offline/&gt;</code>).</li>
+<li><code>channel_publication</code>: nueva publicación de canal en tiempo real (<code>publ</code> decodificado).</li>
+<li><code>channel_added</code>: te añadieron a un canal (<code>todus:ch:added</code>).</li>
+</ul>
+<h2 id="rest">REST</h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint oficial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_sticker_packs()</code> / <code>get_sticker_pack_info()</code></td>
+<td><code>auth.todus.cu/v1/stickers/...</code> (protobuf)</td>
+</tr>
+<tr>
+<td><code>report_message(id, reason, description, to)</code></td>
+<td><code>auth.todus.cu/v1/report</code></td>
+</tr>
+<tr>
+<td><code>get_link_preview(url)</code></td>
+<td><code>auth.todus.cu/v3/preview</code></td>
+</tr>
+<tr>
+<td><code>check_app_version(beta=False)</code></td>
+<td><code>client.todus.cu/todus/release/{rel,bet}/latest</code></td>
+</tr>
+<tr>
+<td><code>get_linked_devices()</code> / <code>link_device(url)</code> / <code>logout_linked_device(id)</code></td>
+<td><code>client.todus.cu/{list,logout}</code></td>
+</tr>
+<tr>
+<td><code>get_certified_info()</code> / <code>get_certified_info_or_error()</code></td>
+<td><code>chat.todus.cu/card/info/{uid}</code>, <code>info/{uid}</code></td>
+</tr>
+<tr>
+<td>Catálogo: <code>get_my_shop</code>, <code>get_shop</code>, <code>get_product</code>, <code>add_product</code>, <code>update_product</code>, <code>delete_product</code>, <code>share_product</code>, <code>request_product</code>, <code>search_catalog_tags</code>, <code>search_products_by_tag</code></td>
+<td><code>todus.cu/catalog/...</code></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
