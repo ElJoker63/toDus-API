@@ -38,7 +38,7 @@ class ToDusProfileMixin:
 
         headers = {
             "Authorization": f"Bearer {token}",
-            "User-Agent": "ToDus 2.1.2 Auth",
+            "User-Agent": f"ToDus {self.version_name} Auth",
             "Content-Type": "application/x-protobuf",
         }
         
@@ -55,21 +55,28 @@ class ToDusProfileMixin:
         if not payload:
             return False
 
-        try:
-            resp = self.session.post(
-                "https://chat.todus.cu/v2/todus/users.me",
-                data=bytes(payload),
-                headers=headers,
-                timeout=30,
-            )
-            resp.raise_for_status()
-            return True
-        except Exception as e:
-            import logging
-            logging.error(f"Error updating profile: {e}")
-            if hasattr(e, 'response') and e.response is not None:
-                logging.error(e.response.text)
-            return False
+        # La app oficial (UserService) usa la base auth.todus.cu; se mantiene chat.todus.cu como respaldo.
+        import logging
+        last_error = None
+        for base in ("https://auth.todus.cu", "https://chat.todus.cu"):
+            try:
+                resp = self.session.post(
+                    f"{base}/v2/todus/users.me",
+                    data=bytes(payload),
+                    headers=headers,
+                    timeout=30,
+                )
+                if resp.status_code in (404, 405, 502, 503):
+                    last_error = f"HTTP {resp.status_code} en {base}"
+                    continue
+                resp.raise_for_status()
+                return True
+            except Exception as e:
+                last_error = e
+                if hasattr(e, 'response') and e.response is not None:
+                    logging.error(e.response.text)
+        logging.error(f"Error updating profile: {last_error}")
+        return False
 
     def set_todus_id(self, token: str, new_id: str, msg_id: str = "") -> str:
         """

@@ -164,3 +164,25 @@ def test_group_info_decode():
 def test_cbor_roundtrip():
     obj = [{"a": "x", "u": "1"}, 5, -3, True, None, b"\x00", 1.5, "ñ"]
     assert cbor.loads(cbor.dumps(obj)) == obj
+
+
+def test_protobuf_codec():
+    from todus import proto
+    tok = proto.encode_message([(1, True), (2, "eyJabc.def.ghi"), (3, 1700000000)])
+    assert proto.parse_token_response(tok) == {"success": True, "token": "eyJabc.def.ghi", "expire_time": 1700000000}
+    roster = proto.encode_message([(1, "5351111111"), (6, "juan"), (5, 4)])
+    reg = proto.encode_message([(1, "a" * 96), (2, roster)])
+    parsed = proto.parse_register_response(reg)
+    assert parsed["password"] == "a" * 96 and parsed["profile"]["todus_id"] == "juan"
+    pack = proto.encode_message([(1, "Gatos"), (2, "cats"), (6, 12), (5, True)])
+    packs = proto.encode_message([(1, pack), (1, pack)])
+    out = proto.parse_packs_response(packs)
+    assert len(out) == 2 and out[0]["name"] == "cats" and out[0]["count"] == 12 and out[0]["animated"]
+    me = proto.users_me_request({"alias": "Yo"})
+    assert proto.decode_message(proto.decode_message(me)[1][0]) == {1: [b"alias"], 2: [b"Yo"]}
+
+
+def test_map_url_official_format():
+    from todus.client.rest import ToDusRestMixin
+    url = ToDusRestMixin.get_map_image_url(23.1, -82.3, 15.7)
+    assert url.endswith("/static/-82.3,23.1,15/500x500.png")

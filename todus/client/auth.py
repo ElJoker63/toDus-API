@@ -1,7 +1,7 @@
 import string
 import re
 from ..errors import AuthenticationError
-from .. import util
+from .. import util, proto
 
 
 class ToDusAuthMixin:
@@ -53,6 +53,14 @@ class ToDusAuthMixin:
         )
         resp.raise_for_status()
         content = resp.content
+        # Decodificación protobuf real (ProtoUserRegisterResponse: 1 passwd, 2 perfil)
+        try:
+            parsed = proto.parse_register_response(content)
+            if parsed.get("password") and len(parsed["password"]) >= 32:
+                self.last_register_profile = parsed.get("profile", {})
+                return parsed["password"]
+        except Exception:
+            pass
         try:
             if b"`" in content:
                 idx = content.index(b"`") + 1
@@ -92,6 +100,14 @@ class ToDusAuthMixin:
         if resp.status_code == 403:
             raise AuthenticationError("Credenciales invalidas")
         resp.raise_for_status()
+        # Decodificación protobuf real (ProtoUserAuthTokenResponse: 1 success, 2 token, 3 expireTime)
+        try:
+            parsed = proto.parse_token_response(resp.content)
+            if parsed.get("token", "").startswith("eyJ"):
+                self.token_expire_time = parsed.get("expire_time", 0)
+                return parsed["token"]
+        except Exception:
+            pass
         raw = resp.text
         match = re.search(r"eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+", raw)
         if match:
@@ -99,3 +115,19 @@ class ToDusAuthMixin:
         valid_chars = string.ascii_letters + string.digits + ".-_~+/"
         clean_token = "".join(c for c in raw if c in valid_chars)
         return clean_token.strip()
+
+    def check_credentials(self, phone_number: str, password: str) -> bool:
+        """Verifica teléfono/contraseña sin emitir token (``v2/auth/check``, ``ProtoAuthCheckRequest``)."""
+        phone = util.normalize_phone(phone_number)
+        headers = {
+            "Host": "auth.todus.cu",
+            "User-Agent": "ToDus " + self.version_name + " Auth",
+            "Content-Type": "application/x-protobuf",
+        }
+        resp = self.session.post(
+            "https://auth.todus.cu/v2/auth/check",
+            data=proto.auth_check_request(phone, password.strip()),
+            headers=headers,
+            timeout=30,
+        )
+        return resp.status_code == 200
