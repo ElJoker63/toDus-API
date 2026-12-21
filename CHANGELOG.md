@@ -5,6 +5,34 @@ Todos los cambios notables en este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
+## [Unreleased]
+Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada).
+
+### Fixed
+- 🔴 **Estados de escritura invertidos**: `csc` = escribiendo y `csp` = pausa (antes al revés); se añaden `csa`, `csi`, `csg`.
+- 🔴 **Marcadores invertidos**: `rd` = recibido/entregado y `dd` = leído (antes al revés).
+- 🔴 **ACK `tdack`**: formato oficial `<tdack mi='id' o='propio_jid'/>` sin `xmlns`.
+- 🔴 **Respuestas**: la app usa XEP-0297 `<forwarded>` + `<delay>` con el mensaje original; `reply:n` no existe.
+- 🔴 **Parser de stanzas anidadas**: el regex `<m.*?</m>` cortaba las respuestas oficiales (mensaje dentro de `<forwarded>`); nuevo separador por profundidad.
+- 🔴 **Namespaces inventados corregidos**: push (`todus:fb:push`), versión (`todus:version:getupdateinfo`), roster (`todus:roster:list:2`, `hash`, `update`, `delete`, `users:getinfo`, `users:getrosterversion`), grupos (`td:g:*`, `todus:muclight:my_mucs:2`), canales (`todus:ch:promote/demote/update:rights/edit:pub/delpub`).
+- 🟠 **Destinos IQ**: bloqueos, privacidad y roster van a `im.todus.cu`; "Cerca de mí" sin destino; canales a `<id>@ch` o `ch`.
+- 🟠 **Base64 URL-safe** en publicaciones de canal y estados (la app oficial decodifica con `URL_SAFE`).
+- 🟠 **Atributos**: `chunk` usa `msgId`, botones incluyen `btn_d`, `refresht` incluye `user_id`, `unblock` usa `contact` sin dominio, privacidad usa `all/contacts/none`.
+- 🟠 **Parseo de respuestas** según los `*Provider` oficiales (bloqueados `blist`, privacidad, última conexión en ms, roster, personas cerca, info de usuarios, seguidores, TURN).
+- 🟠 **REST**: reporte con campos `{message, to, cause, description}`, logout con `session_id`, releases en `client.todus.cu`, stickers en protobuf, bases oficiales con respaldo.
+- 🟡 `ToDusClient2.send_button_message/send_contact_message/send_event_message` funcionan sin token como indicaba la documentación.
+
+### Added
+- 🔵 Extensiones: menciones, reacciones, registro de llamadas (`tcall`), previsualización de enlaces (`linkInfo`), `statusexistence`, `streamvideo`, `pubedited`, `pubsdeleted`.
+- 🔵 Mensajes offline (`t:offline` / `t:offline:del`) automáticos en `listen_messages()` y `fetch_offline_messages()`.
+- 🔵 Presencia `set_online()`/`set_away()`/`set_unavailable()`, `send_typing()`, `mark_as_read()`, `mark_as_delivered()`.
+- 🔵 Grupos: crear (`x16`), unirse por enlace, añadir miembros, expulsar, configuración por IQ `x10`, enlaces y miembros síncronos, lista completa.
+- 🔵 Canales: info por id, suscriptores, administradores, permisos, edición de info/publicaciones, borrado múltiple, añadir/expulsar suscriptores, publicación de texto con formato oficial.
+- 🔵 Roster: sincronización de contactos (CBOR), borrado múltiple, hash y versión.
+- 🔵 Push (`register_push_token`), `get_update_info`, `get_turn_credentials`, `check_credentials`.
+- 🔵 REST: catálogo/tienda completo, `link_device`, `get_certified_info_or_error`, `check_apklis_version`, `get_map_image_url`.
+- 🔵 Módulos `todus.proto` (protobuf) y `todus.cbor` (CBOR) sin dependencias externas.
+
 ## [1.6.2] - 2026-11-27
 ### Performance & Concurrency
 - **Pipelining XMPP (`reserve_upload_urls`)**: Nuevo método en `ToDusFileMixin` para reservar lotes de URLs de subida en un solo roundtrip sobre el socket persistente, eliminando esperas por chunk.

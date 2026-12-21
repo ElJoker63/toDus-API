@@ -64,3 +64,4 @@ nav:
     - Llamadas (WebRTC): api-reference/calls.md
     - Avanzado (Ubicación, Last): api-reference/advanced.md
     - Eventos, Colas y Rate Limit: api-reference/events_queue.md
+    - Funciones de la app oficial: api-reference/official_features.md
