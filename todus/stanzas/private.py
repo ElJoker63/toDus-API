@@ -152,7 +152,8 @@ def contact_message(to: str, contact_id: str, contact_name: str, contact_phone: 
     )
 
 
-def sticker_message(to: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, msg_id: str = "", reply_to: str = "", msg_type: str = "c") -> str:
+def sticker_message(to: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, msg_id: str = "", reply_to: str = "", msg_type: str = "c",
+                    sticker_url: str = "", sticker_size: int = 0, sticker_json: str = "") -> str:
     """Stanza con sticker adjunto."""
     mid = msg_id or _generate_msg_id()
     name_esc = util.escape_xml(sticker_name)
@@ -163,7 +164,7 @@ def sticker_message(to: str, sticker_id: str, sticker_name: str, sticker_pack: s
         f"<m o='{to}' t='{msg_type}' i='{mid}' xmlns='jc'>"
         f"<k xmlns='x8'/>"
         f"{reply_xml}"
-        f"<sticker xmlns='sticker:n' i='{sticker_id}' mi='{mid}' n='{name_esc}' f='{pack_esc}' url='' s='0' h='{hash_esc}' json=''/>"
+        f"<sticker xmlns='sticker:n' i='{sticker_id}' mi='{mid}' n='{name_esc}' f='{pack_esc}' url='{util.escape_xml(sticker_url)}' s='{int(sticker_size)}' h='{hash_esc}' json='{util.escape_xml(sticker_json)}'/>"
         f"<b/>"
         f"</m>"
     )

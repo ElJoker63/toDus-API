@@ -20,6 +20,9 @@ Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada)
 - 🟠 **Atributos**: `chunk` usa `msgId`, botones incluyen `btn_d`, `refresht` incluye `user_id`, `unblock` usa `contact` sin dominio, privacidad usa `all/contacts/none`.
 - 🟠 **Parseo de respuestas** según los `*Provider` oficiales (bloqueados `blist`, privacidad, última conexión en ms, roster, personas cerca, info de usuarios, seguidores, TURN).
 - 🟠 **REST**: reporte con campos `{message, to, cause, description}`, logout con `session_id`, releases en `client.todus.cu`, stickers en protobuf, bases oficiales con respaldo.
+- 🟠 **Llamadas**: el comando de rechazo oficial es `REJECT` (no `REJECTED`); `content` usa el `CallContent` oficial (JSON+Base64).
+- 🟠 **Respuestas en grupos**: `ToDusClient2` descartaba `reply_to` al enviar texto, archivos, ubicación, voz, audio, gif y reenvíos a grupos.
+- 🟡 **Stickers**: se envían `url`, tamaño y `json` del sticker como la app oficial.
 - 🟡 `ToDusClient2.send_button_message/send_contact_message/send_event_message` funcionan sin token como indicaba la documentación.
 
 ### Added
@@ -31,6 +34,9 @@ Revisión completa contra la APK oficial `cu.todus.android` v30102 (decompilada)
 - 🔵 Roster: sincronización de contactos (CBOR), borrado múltiple, hash y versión.
 - 🔵 Push (`register_push_token`), `get_update_info`, `get_turn_credentials`, `check_credentials`.
 - 🔵 REST: catálogo/tienda completo, `link_device`, `get_certified_info_or_error`, `check_apklis_version`, `get_map_image_url`.
+- 🔵 Estados con formato oficial `StatusContent`: `publish_text_status`, `publish_image_status`, `publish_video_status` y decodificación en `get_status`.
+- 🔵 Señalización WebRTC completa: `send_call_offer`, `send_call_answer`, `send_ice_candidate`, `send_call_config` y decodificación de señales entrantes.
+- 🔵 Notificaciones entrantes `offline_end`, `channel_publication` (publicaciones en tiempo real) y `channel_added`.
 - 🔵 Módulos `todus.proto` (protobuf) y `todus.cbor` (CBOR) sin dependencias externas.
 
 ## [1.6.2] - 2026-11-27

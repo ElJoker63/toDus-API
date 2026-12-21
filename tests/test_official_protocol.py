@@ -186,3 +186,40 @@ def test_map_url_official_format():
     from todus.client.rest import ToDusRestMixin
     url = ToDusRestMixin.get_map_image_url(23.1, -82.3, 15.7)
     assert url.endswith("/static/-82.3,23.1,15/500x500.png")
+
+
+def test_offline_end_channel_push_and_added():
+    p = parser.parse_todus_message("<m f='im.todus.cu' i='e1'><todus_end_offline xmlns='jc'/></m>")
+    assert p["offline_end"] is True
+    publ = util.b64_encode_app(json.dumps({"first": {"content": "hola"}, "second": []}))
+    p = parser.parse_todus_message(f"<m f='canal@ch' i='pub9'><x xmlns='todus:ch:pub' publ='{publ}' id='pub9'/></m>")
+    assert p["channel_publication"]["channel"] == "canal@ch"
+    assert p["channel_publication"]["data"]["first"]["content"] == "hola"
+    p = parser.parse_todus_message("<m f='canal@ch' i='a1'><x xmlns='todus:ch:added' name='Canal'/></m>")
+    assert p["channel_added"]["channel"] == "canal@ch" and p["channel_added"]["name"] == "Canal"
+
+
+def test_official_status_json():
+    from todus.stanzas import status
+    data = status.build_status("5351111111@im.todus.cu", status.text_status_content("Hola"), status.STATUS_TEXT_TYPE)
+    assert data["contentType"] == "text_type"
+    decoded = status.decode_status(data)
+    assert decoded["content"]["textContent"] == "Hola" and decoded["content"]["type"] == 26
+    assert decoded["messageEntities"] == []
+
+
+def test_sticker_full_attrs_and_group_reply():
+    xml = stanza.sticker_message("a@im.todus.cu", "s1", "gato", "cats", "h", sticker_url="https://x/s.webp", sticker_size=10, sticker_json="{}")
+    p = parser.parse_todus_message(xml)
+    assert p["sticker_url"] == "https://x/s.webp" and "s='10'" in xml
+    xml = stanza.group_message("g@muclight.im.todus.cu", "ok", reply_to={"id": "o1", "from": "5351111111"})
+    assert "f='g@muclight.im.todus.cu/5351111111@im.todus.cu'" in xml
+
+
+def test_call_content_roundtrip():
+    from todus.stanzas import call
+    content = call.call_content("5351111111@im.todus.cu", "call_x", data="v=0 sdp", msg_id="m1")
+    decoded = call.decode_call_content(content)
+    assert decoded["callId"] == "call_x" and decoded["userId"] == "5351111111@im.todus.cu"
+    assert decoded["data"] == "v=0 sdp"
+    assert call.SignalingCommand.REJECT == "REJECT"

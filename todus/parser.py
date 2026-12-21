@@ -253,6 +253,9 @@ def parse_todus_message(stanza: str) -> dict:
         "group_affiliations": {},
         "reply": {},
         "reply_to": "",
+        "offline_end": False,
+        "channel_publication": {},
+        "channel_added": {},
         "raw": full_stanza,
         "is_group": False,
         "group_id": "",
@@ -559,6 +562,34 @@ def parse_todus_message(stanza: str) -> dict:
             "channel_id": _attr(pd_tag, "ch_id"),
             "pub_ids": [x for x in ids.split(",") if x],
         }
+
+    # Fin de la entrega de mensajes offline (<todus_end_offline xmlns='jc'/>)
+    if "<todus_end_offline" in stanza:
+        result["offline_end"] = True
+
+    # Notificación "te añadieron a un canal" (extensión con xmlns='todus:ch:added')
+    added = re.search(r"<([\w:-]+)\b[^>]*xmlns=['\"]todus:ch:added['\"][^>]*>", stanza)
+    if added:
+        tag = added.group(0)
+        attrs = {k: util.unescape_xml(v) for k, _, v in re.findall(r"([\w:\-]+)=(['\"])(.*?)\2", tag) if k != "xmlns"}
+        result["channel_added"] = dict(attrs, channel=result["from"].split("/")[0])
+
+    # Publicación de canal en tiempo real (mensaje sin cuerpo cuya extensión trae 'publ')
+    if not result["body"]:
+        publ_tag = re.search(r"<[\w:-]+\b[^>]*\bpubl=['\"]([^'\"]+)['\"][^>]*>", stanza)
+        if publ_tag:
+            publ = publ_tag.group(1)
+            decoded = util.b64_decode_app(publ)
+            try:
+                data = json.loads(decoded)
+            except ValueError:
+                data = decoded
+            result["channel_publication"] = {
+                "id": result["id"],
+                "channel": result["from"].split("/")[0],
+                "publ": publ,
+                "data": data,
+            }
 
     # Eventos de grupo (MUC Light): configuración y afiliaciones
     if "xmlns='x10'" in stanza or 'xmlns="x10"' in stanza:

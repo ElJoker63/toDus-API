@@ -93,7 +93,8 @@ def group_video_message(to: str, url: str, video_id: str, file_name: str,
 
 def group_sticker_message(to: str, sticker_id: str, sticker_name: str, 
                           sticker_pack: str, sticker_hash: str, 
-                          msg_id: str = "", reply_to: str = "") -> str:
+                          msg_id: str = "", reply_to: str = "",
+                    sticker_url: str = "", sticker_size: int = 0, sticker_json: str = "") -> str:
     """Sticker para grupo MUC Light."""
     mid = msg_id or _generate_msg_id()
     name_esc = util.escape_xml(sticker_name)
@@ -104,7 +105,7 @@ def group_sticker_message(to: str, sticker_id: str, sticker_name: str,
     return (
         f"<m o='{to}' t='gc' i='{mid}' xmlns='jc'>"
         f"<sticker xmlns='sticker:n' i='{sticker_id}' mi='{mid}' "
-        f"n='{name_esc}' f='{pack_esc}' url='' s='0' h='{hash_esc}' json=''/>"
+        f"n='{name_esc}' f='{pack_esc}' url='{util.escape_xml(sticker_url)}' s='{int(sticker_size)}' h='{hash_esc}' json='{util.escape_xml(sticker_json)}'/>"
         f"<k xmlns='x8'/>"
         f"{reply_xml}"
         f"<b/>"

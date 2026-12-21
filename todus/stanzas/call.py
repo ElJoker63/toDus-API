@@ -40,3 +40,59 @@ def call_status_iq(to_user: str, from_user: str, status: str, content: str = "{}
         f"content='{content}'/>"
     )
     return build_iq("set", to_jid, query)
+
+
+class SignalingCommand:
+    """Comandos de señalización WebRTC de la app oficial (``webrtc.SignalingCommand``)."""
+    CALL = "CALL"
+    PICKED = "PICKED"
+    OFFER = "OFFER"
+    ANSWER = "ANSWER"
+    ICE = "ICE"
+    CONFIG = "CONFIG"
+    REJECT = "REJECT"
+    END = "END"
+    CHECKING_REQUEST = "CHECKING_REQUEST"
+    CHECKING_RESPONSE = "CHECKING_RESPONSE"
+
+
+class CallConfigKey:
+    """Claves del comando ``CONFIG`` (``webrtc.ConfigKey``)."""
+    CAMERA = "CAMERA"
+    MIC = "MIC"
+    SOUND = "SOUND"
+
+
+def call_content(own_jid: str, call_id: str, data: str = "", msg_id: str = "",
+                 start_time: int = 0, end_time: int = 0) -> str:
+    """Construye el ``content`` oficial de ``todus:call:status``.
+
+    Igual que ``CallManager.buildAndSendCommandIQ``: un ``CallContent``
+    ``{userId, callId, state, msgId, startTime, endTime}`` serializado en JSON,
+    donde ``state`` es ``data`` (SDP, candidato ICE, etc.) en Base64 URL-safe,
+    y el JSON completo vuelve a codificarse en Base64 URL-safe.
+    """
+    import json
+    from .. import util
+    payload = {
+        "userId": own_jid,
+        "callId": call_id,
+        "state": util.b64_encode_app(data or ""),
+        "msgId": msg_id,
+        "startTime": int(start_time),
+        "endTime": int(end_time),
+    }
+    return util.b64_encode_app(json.dumps(payload, separators=(",", ":")))
+
+
+def decode_call_content(content: str) -> dict:
+    """Decodifica el ``content`` de un ``todus:call:status`` recibido."""
+    import json
+    from .. import util
+    try:
+        data = json.loads(util.b64_decode_app(content) or "{}")
+    except ValueError:
+        return {"raw": content}
+    if isinstance(data, dict) and data.get("state"):
+        data["data"] = util.b64_decode_app(data["state"])
+    return data

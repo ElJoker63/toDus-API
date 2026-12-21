@@ -208,7 +208,7 @@ class ToDusClient2(ToDusClient):
     def send_message(self, to: str, body: str, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_message(to, body)
+            return self.groups.send_raw(to, stanza.group_message(util.muc_jid(to), body, reply_to=reply_to))
         return super().send_message(self._token, util.build_jid(to), body, reply_to=reply_to)
 
     def edit_message(self, to: str, new_body: str, original_msg_id: str) -> str:
@@ -226,7 +226,7 @@ class ToDusClient2(ToDusClient):
     def send_file_message(self, to: str, url: str, file_type: FileType, caption: str = "", file_name: str = "", file_size: int = 0, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_file(to, url, file_name, file_size, caption)
+            return self.groups.send_raw(to, stanza.group_file_message(util.muc_jid(to), url, file_name, file_size, caption, reply_to=reply_to))
         return super().send_file_message(self._token, util.build_jid(to), url, file_type, caption, file_name=file_name, file_size=file_size, reply_to=reply_to)
 
     def send_image_message(self, to: str, url: str, file_name: str, file_size: int, width: int = 0, height: int = 0, thumbnail: str = "", caption: str = "", reply_to: str = "") -> str:
@@ -271,11 +271,15 @@ class ToDusClient2(ToDusClient):
             return self.groups.send_image(to, url, file_name, file_size, 0, 0, "", "", reply_to=reply_to)
         return super().send_image_message_simple(self._token, util.build_jid(to), url, file_name, file_size, reply_to=reply_to)
 
-    def send_sticker_message(self, to: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, reply_to: str = "") -> str:
+    def send_sticker_message(self, to: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, reply_to: str = "",
+                             sticker_url: str = "", sticker_size: int = 0, sticker_json: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_sticker(to, sticker_id, sticker_name, sticker_pack, sticker_hash)
-        return super().send_sticker_message(self._token, util.build_jid(to), sticker_id, sticker_name, sticker_pack, sticker_hash, reply_to=reply_to)
+            return self.groups.send_raw(to, stanza.group_sticker_message(
+                util.muc_jid(to), sticker_id, sticker_name, sticker_pack, sticker_hash, reply_to=reply_to,
+                sticker_url=sticker_url, sticker_size=sticker_size, sticker_json=sticker_json))
+        return super().send_sticker_message(self._token, util.build_jid(to), sticker_id, sticker_name, sticker_pack, sticker_hash, reply_to=reply_to,
+                                            sticker_url=sticker_url, sticker_size=sticker_size, sticker_json=sticker_json)
 
     def send_chat_state(self, to: str, state: str) -> None:
         if not self._token: raise AuthenticationError("No autenticado")
@@ -284,31 +288,31 @@ class ToDusClient2(ToDusClient):
     def send_location_message(self, to: str, lat: float, lon: float, zoom: float = 11.0, text: str = "", reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_location(to, lat, lon, zoom, text)
+            return self.groups.send_raw(to, stanza.group_location_message(util.muc_jid(to), lat, lon, zoom, text, reply_to=reply_to))
         return super().send_location_message(self._token, util.build_jid(to), lat, lon, zoom, text, reply_to=reply_to)
 
     def send_voice_message(self, to: str, url: str, voice_id: str, file_size: int, duration: int, wave_sample: str = "", reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_voice(to, url, voice_id, file_size, duration, wave_sample)
+            return self.groups.send_raw(to, stanza.group_voice_message(util.muc_jid(to), url, voice_id, file_size, duration, wave_sample, reply_to=reply_to))
         return super().send_voice_message(self._token, util.build_jid(to), url, voice_id, file_size, duration, wave_sample, reply_to=reply_to)
 
     def send_audio_message(self, to: str, url: str, audio_id: str, file_name: str, file_size: int, duration: int, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_audio(to, url, audio_id, file_name, file_size, duration)
+            return self.groups.send_raw(to, stanza.group_audio_message(util.muc_jid(to), url, audio_id, file_name, file_size, duration, reply_to=reply_to))
         return super().send_audio_message(self._token, util.build_jid(to), url, audio_id, file_name, file_size, duration, reply_to=reply_to)
 
     def send_gif_message(self, to: str, url: str, gif_id: str, file_name: str, file_size: int, width: int = 0, height: int = 0, thumbnail: str = "", reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.send_gif(to, url, gif_id, file_name, file_size, width, height, thumbnail)
+            return self.groups.send_raw(to, stanza.group_gif_message(util.muc_jid(to), url, gif_id, file_name, file_size, width, height, thumbnail, reply_to=reply_to))
         return super().send_gif_message(self._token, util.build_jid(to), url, gif_id, file_name, file_size, width, height, thumbnail, reply_to=reply_to)
 
     def forward_message(self, to: str, original_from: str, original_id: str, reply_to: str = "") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
         if self._is_group_target(to):
-            return self.groups.forward_message(to, original_from, original_id)
+            return self.groups.send_raw(to, stanza.group_forward_message(util.muc_jid(to), original_from, original_id, reply_to=reply_to))
         return super().forward_message(self._token, util.build_jid(to), original_from, original_id, reply_to=reply_to)
 
     def send_read_receipt(self, to: str, msg_id: str) -> str:

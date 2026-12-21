@@ -66,9 +66,42 @@ class ToDusStatusMixin:
         if content:
             decoded = util.b64_decode_app(content)
             try:
-                res["content"] = json.loads(decoded)
-            except ValueError:
+                res["content"] = status.decode_status(json.loads(decoded))
+            except (ValueError, AttributeError):
                 res["content"] = decoded
+        return res
+
+    # --- Estados con el formato oficial ---
+
+    def publish_text_status(self, text: str, background_color: int = -14575885, font_color: int = -1,
+                            font_type: int = 0, is_public: bool = True, can_respond: bool = True) -> dict:
+        """Publica un estado de texto con el formato exacto de la app oficial."""
+        content = status.text_status_content(text, background_color, font_color, font_type)
+        data = status.build_status(self.jid, content, status.STATUS_TEXT_TYPE, is_public, can_respond)
+        res = self.publish_status_sync(data)
+        res["status_id"] = data["id"]
+        return res
+
+    def publish_image_status(self, image_data: bytes, text: str = "", is_public: bool = True,
+                             can_respond: bool = True, file_name: str = "status.jpg") -> dict:
+        """Sube una imagen (tipo STATUS_IMAGE) y la publica como estado."""
+        from ..types import FileType
+        url = self.upload_file(image_data, FileType.STATUS_IMAGE, file_name=file_name)
+        width, height = util.get_image_dimensions(image_data)
+        thumb = util.generate_blurhash(width, height, image_data)
+        content = status.image_status_content(url, len(image_data), width, height, thumb, text, name=file_name)
+        data = status.build_status(self.jid, content, status.STATUS_IMAGE_TYPE, is_public, can_respond)
+        res = self.publish_status_sync(data)
+        res["status_id"] = data["id"]
+        return res
+
+    def publish_video_status(self, url: str, size: int, duration: int = 0, thumbnail: str = "", text: str = "",
+                             is_public: bool = True, can_respond: bool = True) -> dict:
+        """Publica un video ya subido (``FileType.STREAM_VIDEO``) como estado."""
+        content = status.video_status_content(url, size, duration, thumbnail, text)
+        data = status.build_status(self.jid, content, status.STATUS_VIDEO_TYPE, is_public, can_respond)
+        res = self.publish_status_sync(data)
+        res["status_id"] = data["id"]
         return res
 
     def follow_user(self, phone_number: str) -> str:

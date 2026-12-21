@@ -70,9 +70,11 @@ class ToDusMessageMixin:
             sock.send(msg.encode())
         return mid
 
-    def send_sticker_message(self, token: str, to_jid: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, reply_to: str = "") -> str:
+    def send_sticker_message(self, token: str, to_jid: str, sticker_id: str, sticker_name: str, sticker_pack: str, sticker_hash: str, reply_to: str = "",
+                             sticker_url: str = "", sticker_size: int = 0, sticker_json: str = "") -> str:
         mid = util.generate_token(8)
-        msg = stanza.sticker_message(to_jid, sticker_id, sticker_name, sticker_pack, sticker_hash, msg_id=mid, reply_to=reply_to)
+        msg = stanza.sticker_message(to_jid, sticker_id, sticker_name, sticker_pack, sticker_hash, msg_id=mid, reply_to=reply_to,
+                                     sticker_url=sticker_url, sticker_size=sticker_size, sticker_json=sticker_json)
         with self._xmpp_session(token) as sock:
             sock.send(msg.encode())
         return mid
@@ -223,11 +225,17 @@ class ToDusMessageMixin:
                     break
                 if not data:
                     continue
+                finished = False
                 for item in local_parser.feed(data):
+                    if item.get("offline_end"):
+                        finished = True
                     if item.get("raw", "").startswith("<m") and item.get("id"):
                         messages.append(item)
                         sock.send(stanza.ack(item["id"], own_jid).encode())
                         deadline = time.time() + timeout
+                if finished:
+                    break
+            messages = [x for x in messages if not x.get("offline_end") or x.get("body")]
             ids = [m["id"] for m in messages if m.get("offline_ts")]
             if confirm and ids:
                 for i in range(0, len(ids), 50):
@@ -352,6 +360,9 @@ class ToDusMessageMixin:
                         msg["is_iq_request"] = True
                         if msg.get("query_ns") == "todus:call:status":
                             msg["call_status"] = dict(msg.get("query_attr", {}))
+                            from ..stanzas.call import decode_call_content
+                            msg["call_status"]["decoded"] = decode_call_content(
+                                msg["call_status"].get("content", ""))
                         callback(msg)
                         continue
                     # Enriquecer mensajes de grupo automáticamente (#6)
@@ -394,6 +405,9 @@ class ToDusMessageMixin:
                         or msg.get("pubs_deleted")
                         or msg.get("refresh_todus_id")
                         or msg.get("stream_video")
+                        or msg.get("channel_publication")
+                        or msg.get("channel_added")
+                        or msg.get("offline_end")
                     ):
                         callback(msg)
                 flush_offline()

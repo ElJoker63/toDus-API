@@ -142,6 +142,36 @@ client.get_people_near()                    # tnearp:find con distancia/alias/fo
 client.check_credentials(phone, password)   # v2/auth/check
 ```
 
+## Estados (historias) con formato oficial
+
+```python
+client.publish_text_status("Hola a todos", background_color=-14575885)
+client.publish_image_status(open("foto.jpg", "rb").read(), text="Mi foto")
+client.publish_video_status(url, size, duration=12, thumbnail=blurhash)
+client.get_status(status_id)["content"]  # StatusContent decodificado
+```
+
+## Llamadas (señalización WebRTC)
+
+Comandos oficiales: `CALL`, `PICKED`, `OFFER`, `ANSWER`, `ICE`, `CONFIG`, `REJECT`, `END`,
+`CHECKING_REQUEST`, `CHECKING_RESPONSE`. El `content` es un `CallContent` en JSON+Base64.
+
+```python
+client.start_call("5351111111", video=True)
+client.send_call_offer("5351111111", sdp)
+client.send_ice_candidate("5351111111", candidate)
+client.send_call_config("5351111111", "MIC", False)
+client.end_call("5351111111")
+```
+
+Las señales entrantes llegan al callback de `listen_messages()` con `msg["call_status"]["decoded"]`.
+
+## Notificaciones entrantes adicionales
+
+- `offline_end`: fin de la entrega de mensajes offline (`<todus_end_offline/>`).
+- `channel_publication`: nueva publicación de canal en tiempo real (`publ` decodificado).
+- `channel_added`: te añadieron a un canal (`todus:ch:added`).
+
 ## REST
 
 | Método | Endpoint oficial |
