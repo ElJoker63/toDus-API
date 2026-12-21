@@ -9,13 +9,8 @@ class ToDusPrivacyMixin:
         """Obtiene la configuración de privacidad de tu perfil de forma síncrona."""
         stanza = privacy.get_profile_privacy()
         res = self.send_iq_and_wait(stanza)
-        # Parse result
-        import re
-        query = res.get("query", "") or res.get("query_attrs", "")
-        privacy_data = {}
-        for match in re.finditer(r"<item\s+name='([^']+)'\s+value='([^']+)'", query):
-            privacy_data[match.group(1)] = match.group(2)
-        return privacy_data
+        attrs = res.get("query_attr", {})
+        return {k: attrs[k] for k in ("profile_photo", "last", "info") if k in attrs}
 
     def set_profile_privacy(self, profile_photo: str = "everyone", last: str = "everyone", info: str = "everyone") -> str:
         """Configura la privacidad de tu perfil."""
@@ -26,15 +21,11 @@ class ToDusPrivacyMixin:
         """Obtiene la configuración de quién te puede añadir a grupos de forma síncrona."""
         stanza = privacy.get_group_privacy()
         res = self.send_iq_and_wait(stanza)
-        # Parse result
-        import re
-        query = res.get("query", "") or res.get("query_attrs", "")
-        privacy_data = {}
-        for match in re.finditer(r"<item\s+name='([^']+)'\s+value='([^']+)'", query):
-            privacy_data[match.group(1)] = match.group(2)
-        return privacy_data
+        attrs = res.get("query_attr", {})
+        exceptions = attrs.get("exceptions", "")
+        return {"who_can": attrs.get("who_can", ""), "exceptions": [e for e in exceptions.split(",") if e]}
 
-    def set_group_privacy(self, who_can: str = "everyone", exceptions: str = "") -> str:
+    def set_group_privacy(self, who_can: str = "everyone", exceptions: str | list[str] = "") -> str:
         """Configura quién te puede añadir a grupos."""
         stanza = privacy.set_group_privacy(who_can, exceptions)
         return self.send_stanza(stanza)

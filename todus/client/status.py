@@ -22,9 +22,20 @@ class ToDusStatusMixin:
         if isinstance(json_content, dict):
             json_content = json.dumps(json_content)
             
-        json_b64 = b64encode(json_content.encode('utf-8')).decode('utf-8')
+        # Base64 URL-safe, igual que Base64Util.encodedMessage de la app oficial
+        json_b64 = util.b64_encode_app(json_content)
         stanza = status.publish_status(json_b64)
         return self.send_stanza(stanza)
+
+    def publish_status_sync(self, json_content: dict | str) -> dict:
+        """Publica un estado esperando la respuesta (``result`` / ``error_code``)."""
+        if isinstance(json_content, dict):
+            json_content = json.dumps(json_content)
+        res = self.send_iq_and_wait(status.publish_status(util.b64_encode_app(json_content)))
+        a = res.get("query_attr", {})
+        res["result"] = a.get("result", "")
+        res["error_code"] = a.get("error_code", "")
+        return res
 
     def delete_status(self, status_id: str) -> str:
         """
@@ -48,7 +59,17 @@ class ToDusStatusMixin:
             Un diccionario con los datos del estado.
         """
         stanza = status.get_status(status_id)
-        return self.send_iq_and_wait(stanza)
+        res = self.send_iq_and_wait(stanza)
+        attrs = res.get("query_attr", {})
+        res["error_code"] = attrs.get("error_code", res.get("error_code", ""))
+        content = attrs.get("result", "")
+        if content:
+            decoded = util.b64_decode_app(content)
+            try:
+                res["content"] = json.loads(decoded)
+            except ValueError:
+                res["content"] = decoded
+        return res
 
     def follow_user(self, phone_number: str) -> str:
         """
@@ -91,13 +112,8 @@ class ToDusStatusMixin:
         stanza = status.get_followers(uid, limit, offset)
         res = self.send_iq_and_wait(stanza)
         
-        query = res.get("query_attrs", "") or res.get("query", "")
-        import re
-        match = re.search(r"result='([^']*)'", query)
-        if match and match.group(1):
-            jids = match.group(1).split(",")
-            return [j.split("@")[0] for j in jids if j]
-        return []
+        result = res.get("query_attr", {}).get("result", "")
+        return [j.split("@")[0] for j in result.split(",") if j]
 
     def get_following(self, phone_number: str = "", limit: int = 20, offset: int = 0) -> list[str]:
         """
@@ -114,13 +130,8 @@ class ToDusStatusMixin:
         stanza = status.get_following(uid, limit, offset)
         res = self.send_iq_and_wait(stanza)
         
-        query = res.get("query_attrs", "") or res.get("query", "")
-        import re
-        match = re.search(r"result='([^']*)'", query)
-        if match and match.group(1):
-            jids = match.group(1).split(",")
-            return [j.split("@")[0] for j in jids if j]
-        return []
+        result = res.get("query_attr", {}).get("result", "")
+        return [j.split("@")[0] for j in result.split(",") if j]
 
     def get_follower_info(self, phone_number: str) -> dict:
         """
@@ -133,4 +144,18 @@ class ToDusStatusMixin:
         """
         uid = util.build_jid(phone_number)
         stanza = status.get_follower_info(uid)
-        return self.send_iq_and_wait(stanza)
+        res = self.send_iq_and_wait(stanza)
+        a = res.get("query_attr", {})
+
+        def _num(key):
+            try:
+                return int(a.get(key, "0") or 0)
+            except ValueError:
+                return 0
+
+        res["following"] = a.get("following", "") in ("1", "true")
+        res["follower"] = a.get("follower", "") in ("1", "true")
+        res["followers_count"] = _num("followers")
+        res["followings_count"] = _num("followings")
+        res["error_code"] = a.get("error_code", "")
+        return res

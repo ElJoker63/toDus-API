@@ -11,11 +11,11 @@ class ToDusLastMixin:
         jid = util.build_jid(phone_number)
         stanza = last.get_last_seen(jid)
         res = self.send_iq_and_wait(stanza)
-        # Parse result
-        import re
-        query = res.get("query", "") or res.get("query_attrs", "")
-        last_data = {}
-        match = re.search(r"seconds='([^']+)'", query)
-        if match:
-            last_data["seconds"] = match.group(1)
-        return last_data
+        # Respuesta oficial (LastIQProvider): atributo 'last' en milisegundos, -1 = no disponible
+        attrs = res.get("query_attr", {})
+        raw = attrs.get("last", attrs.get("seconds", "-1"))
+        try:
+            last_ms = int(raw)
+        except (TypeError, ValueError):
+            last_ms = -1
+        return {"last": last_ms, "seconds": raw, "available": last_ms >= 0}

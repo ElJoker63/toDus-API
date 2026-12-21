@@ -9,7 +9,7 @@ import time
 import socket
 from typing import Callable, Optional, List, Dict, TYPE_CHECKING, Any
 
-from . import util, constants, stanza
+from . import util, constants, stanza, parser
 from .errors import AuthenticationError, ConnectionLostError, GroupError, TokenExpiredError
 from .types import FileType
 
@@ -20,10 +20,14 @@ logger = logging.getLogger("todus.groups")
 
 
 class GroupRole:
-    """Roles en grupo MUC Light."""
-    PARTICIPANT = "participant"
-    MODERATOR = "moderator"
+    """Afiliaciones en grupo MUC Light (``GroupAffiliation`` de la app oficial)."""
     OWNER = "owner"
+    ADMIN = "admin"
+    MEMBER = "member"
+    NONE = "none"
+    # Alias de compatibilidad con versiones anteriores de la librería
+    PARTICIPANT = MEMBER
+    MODERATOR = ADMIN
 
 
 class GroupEvent:
@@ -46,8 +50,24 @@ class GroupClient:
         self._group_callbacks: Dict[str, List[Callable]] = {}
         
     def _get_group_jid(self, group_id: str) -> str:
-        """Construye JID del grupo."""
-        return f"{group_id}@muclight.im.todus.cu"
+        """Construye JID del grupo (acepta id o JID completo)."""
+        return util.muc_jid(group_id)
+
+    @staticmethod
+    def _group_id(group: str) -> str:
+        return group.split("@", 1)[0] if group else ""
+
+    def _require_token(self) -> None:
+        if not self.client.token:
+            raise AuthenticationError("No autenticado")
+
+    def send_raw(self, group_id: str, xml: str) -> str:
+        """Envía una stanza ya construida al servidor y devuelve su id."""
+        self._require_token()
+        with self.client._xmpp_session(self.client.token) as sock:
+            sock.send(xml.encode())
+        match = re.search(r" i='([^']+)'", xml)
+        return match.group(1) if match else ""
     
     def _generate_msg_id(self) -> str:
         """Genera ID de mensaje en formato hex MD5 de 32 chars."""
@@ -334,7 +354,7 @@ class GroupClient:
         group_jid = self._get_group_jid(group_id)
         mid = msg_id or self._generate_msg_id()
         
-        msg = stanza.group_update_name(group_jid, name, msg_id=mid)
+        msg = stanza.group_change_config_iq(group_jid, name=name, msg_id=mid)
         
         with self.client._xmpp_session(self.client.token) as sock:
             sock.send(msg.encode())
@@ -349,7 +369,7 @@ class GroupClient:
         group_jid = self._get_group_jid(group_id)
         mid = msg_id or self._generate_msg_id()
         
-        msg = stanza.group_update_subject(group_jid, subject, msg_id=mid)
+        msg = stanza.group_change_config_iq(group_jid, subject=subject, msg_id=mid)
         
         with self.client._xmpp_session(self.client.token) as sock:
             sock.send(msg.encode())
@@ -368,18 +388,15 @@ class GroupClient:
         group_jid = self._get_group_jid(group_id)
         mid = msg_id or self._generate_msg_id()
         
-        # Enviar stanza de imagen original
-        msg1 = stanza.group_update_avatar(group_jid, avatar_url, msg_id=mid)
-        
+        # La app oficial cambia la foto con ChangeGroupConfigsIQ (x10) y claves personalizadas
+        configs = {"picture": avatar_url}
+        if thumbnail_url:
+            configs["picture_thumbnail_url"] = thumbnail_url
+        msg1 = stanza.group_change_config_iq(group_jid, custom_configs=configs, msg_id=mid)
+
         with self.client._xmpp_session(self.client.token) as sock:
             sock.send(msg1.encode())
-            
-            # Enviar miniatura si está disponible (es lo que hace la app)
-            if thumbnail_url:
-                mid_thumb = self._generate_msg_id()
-                msg2 = stanza.group_update_avatar_thumbnail(group_jid, thumbnail_url, msg_id=mid_thumb)
-                sock.send(msg2.encode())
-        
+
         return mid
     
     def get_invite_link(self, group_id: str, msg_id: str = "") -> str:
@@ -452,7 +469,9 @@ class GroupClient:
             raise AuthenticationError("No autenticado")
         
         stanza_str = stanza.group_info_by_id_iq(group_id)
-        return self.client.send_iq_and_wait(stanza_str)
+        res = self.client.send_iq_and_wait(stanza_str)
+        res["info"] = parser.decode_group_info(res)
+        return res
 
     def get_group_info_by_link(self, invite_link: str) -> dict:
         """Obtiene información de un grupo por su enlace de invitación de forma síncrona."""
@@ -460,7 +479,9 @@ class GroupClient:
             raise AuthenticationError("No autenticado")
         
         stanza_str = stanza.group_info_by_link_iq(invite_link)
-        return self.client.send_iq_and_wait(stanza_str)
+        res = self.client.send_iq_and_wait(stanza_str)
+        res["info"] = parser.decode_group_info(res)
+        return res
 
     def get_group_list_paginated(self, limit: int = 20, offset: int = 0) -> list[str]:
         """Obtiene la lista paginada de grupos del usuario de forma síncrona."""
@@ -469,12 +490,109 @@ class GroupClient:
         
         stanza_str = stanza.group_list_paginated_iq(limit, offset)
         res = self.client.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
+        return [g["id"] for g in self._mucs_from_iq(res)]
+
+    @staticmethod
+    def _mucs_from_iq(res: dict) -> list[dict]:
         groups = []
-        for match in re.finditer(r"<item\s+jid=['\"]([^'\"]+)['\"]", query):
-            jid = match.group(1)
-            groups.append(jid.split("@")[0])
+        for item in res.get("items", []):
+            if item.get("tag") != "muc":
+                continue
+            jid = item.get("text", "")
+            groups.append({"id": jid.split("@")[0], "jid": jid, "version": item.get("attrs", {}).get("v", "")})
         return groups
+
+    def get_group_list_detailed(self, limit: int = 20, offset: int = 0) -> list[dict]:
+        """Lista paginada de grupos con JID y versión (``todus:muclight:my_mucs:2``)."""
+        self._require_token()
+        res = self.client.send_iq_and_wait(stanza.group_list_paginated_iq(limit, offset))
+        return self._mucs_from_iq(res)
+
+    def get_all_groups(self, page_size: int = 50) -> list[dict]:
+        """Recorre todas las páginas de grupos del usuario."""
+        result, offset = [], 0
+        while True:
+            page = self.get_group_list_detailed(limit=page_size, offset=offset)
+            result.extend(page)
+            if len(page) < page_size:
+                return result
+            offset += page_size
+
+    # --- Acciones oficiales adicionales ---
+
+    def create(self, name: str, members: list[str] | None = None, subject: str = "",
+               picture_url: str = "", picture_thumbnail_url: str = "", group_id: str = "") -> dict:
+        """Crea un grupo (``x16``). Devuelve la respuesta IQ con la clave ``group_jid``."""
+        self._require_token()
+        configs = {}
+        if picture_url:
+            configs["picture"] = picture_url
+        if picture_thumbnail_url:
+            configs["picture_thumbnail_url"] = picture_thumbnail_url
+        xml = stanza.group_create_iq(name, members=members, subject=subject, custom_configs=configs,
+                                     group_id=group_id)
+        gjid = re.search(r"o='([^']+)'", xml).group(1)
+        res = self.client.send_iq_and_wait(xml)
+        res["group_jid"] = res.get("from") or gjid
+        res["group_id"] = self._group_id(res["group_jid"])
+        if res.get("type") == "result":
+            self._joined_groups.add(res["group_id"])
+        return res
+
+    def join_by_link(self, link: str) -> dict:
+        """Se une a un grupo usando su enlace de invitación (``td:g:join``)."""
+        self._require_token()
+        res = self.client.send_iq_and_wait(stanza.group_join_by_link_iq(link))
+        if res.get("type") == "result" and res.get("from"):
+            self._joined_groups.add(self._group_id(res["from"]))
+        return res
+
+    def add_members(self, group_id: str, members: list[str]) -> dict:
+        """Añade miembros al grupo (``td:g:add_occupant``). Devuelve ``result``/``error_code``."""
+        self._require_token()
+        res = self.client.send_iq_and_wait(stanza.group_add_members_iq(self._get_group_jid(group_id), members))
+        a = res.get("query_attr", {})
+        res["result"] = a.get("result", "")
+        res["error_code"] = a.get("error_code", res.get("error_code", ""))
+        return res
+
+    def expel_member(self, group_id: str, user_phone: str) -> dict:
+        """Expulsa a un miembro (``x11`` con afiliación ``none``) esperando respuesta."""
+        self._require_token()
+        return self.client.send_iq_and_wait(stanza.group_expel_member_iq(self._get_group_jid(group_id), user_phone))
+
+    def get_members_list(self, group_id: str) -> dict[str, str]:
+        """Miembros y afiliaciones de forma síncrona: ``{jid: afiliación}``."""
+        self._require_token()
+        res = self.client.send_iq_and_wait(stanza.group_get_members_iq(self._get_group_jid(group_id)))
+        return {i.get("text", ""): i.get("attrs", {}).get("affiliation", "")
+                for i in res.get("items", []) if i.get("tag") == "user"}
+
+    def get_invite_link_sync(self, group_id: str, new: bool = False) -> str:
+        """Obtiene (o regenera con ``new=True``) el enlace de invitación de forma síncrona."""
+        self._require_token()
+        gjid = self._get_group_jid(group_id)
+        xml = stanza.group_set_link_iq(gjid) if new else stanza.group_get_link_iq(gjid)
+        res = self.client.send_iq_and_wait(xml)
+        share_id = res.get("query_attr", {}).get("share-id", "") or res.get("query_text", "")
+        if not share_id:
+            return self.parse_invite_link_response(res.get("raw", "")) or ""
+        return share_id if share_id.startswith("http") else f"https://chat.todus.cu/{share_id}"
+
+    def update_config(self, group_id: str, name: str = "", subject: str = "", **custom_configs) -> dict:
+        """Cambia la configuración del grupo (nombre, descripción y claves personalizadas)."""
+        self._require_token()
+        xml = stanza.group_change_config_iq(self._get_group_jid(group_id), name=name, subject=subject,
+                                            custom_configs=custom_configs)
+        return self.client.send_iq_and_wait(xml)
+
+    def send_reaction(self, group_id: str, target_msg_id: str, emoji: str) -> str:
+        """Reacciona a un mensaje del grupo."""
+        return self.send_raw(group_id, stanza.reaction_message(self._get_group_jid(group_id), target_msg_id, emoji))
+
+    def send_mention_message(self, group_id: str, body: str, mentions: list[dict]) -> str:
+        """Envía texto con menciones al grupo."""
+        return self.send_raw(group_id, stanza.mention_message(self._get_group_jid(group_id), body, mentions))
 
     def promote_admin(self, group_id: str, user_phone: str) -> str:
         """Promueve a un miembro a administrador del grupo."""
@@ -554,6 +672,15 @@ class GroupClient:
             msg["is_group_event"] = True
             msg["event"] = self._parse_group_event(raw)
         
+        # Eventos oficiales MUC Light: cambios de configuración (x10) y afiliaciones (x11)
+        if msg.get("group_config"):
+            msg["is_group_event"] = True
+            msg["event"] = GroupEvent.SUBJECT_CHANGED
+        if msg.get("group_affiliations"):
+            msg["is_group_event"] = True
+            affs = msg["group_affiliations"].get("affiliations", {})
+            msg["event"] = GroupEvent.MEMBER_LEFT if affs and all(a == "none" for a in affs.values()) else GroupEvent.MEMBER_JOINED
+
         # Extraer subject (tema del grupo)
         if "<subject>" in raw:
             subj_match = re.search(r"<subject>(.*?)</subject>", raw)
@@ -583,6 +710,9 @@ class GroupClient:
         """
         if "xmlns='x14'" not in raw_stanza:
             return None
+        share = re.search(r"share-id=['\"]([^'\"]+)['\"]", raw_stanza)
+        if share:
+            return f"https://chat.todus.cu/{share.group(1)}"
         # <query xmlns='x14'>https://todus.cu/l/xxx</query> o simplemente extraer el contenido
         link_match = re.search(r"<query xmlns='x14'>([^<]+)</query>", raw_stanza)
         if link_match:
@@ -599,7 +729,7 @@ class GroupClient:
         
         members = {}
         # Buscar todas las etiquetas <user affiliation='rol'>numero@im.todus.cu</user>
-        matches = re.finditer(r"<user affiliation='([^']+)'>([^<@]+)(?:@[^<]+)?</user>", raw_stanza)
+        matches = re.finditer(r"<user affiliation=['\"]([^'\"]+)['\"]>([^<@]+)(?:@[^<]+)?</user>", raw_stanza)
         for match in matches:
             role = match.group(1)
             phone = match.group(2)

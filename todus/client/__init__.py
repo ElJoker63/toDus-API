@@ -324,13 +324,7 @@ class ToDusClient2(ToDusClient):
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.channels.get_my_channels_iq()
         res = self.send_iq_and_wait(stanza_str)
-        
-        query_attrs = res.get("query_attrs", "")
-        match = re.search(r"channels=['\"]([^'\"]+)['\"]", query_attrs)
-        if match:
-            channels_str = match.group(1)
-            return [c.strip() for c in channels_str.split(",") if c.strip()]
-        return []
+        return [c.strip() for c in parser.decode_attr_list(res, "channels") if c.strip()]
 
     def get_channel_info(self, channel_link: str) -> dict:
         """
@@ -338,7 +332,9 @@ class ToDusClient2(ToDusClient):
         """
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.channels.get_channel_info_iq(channel_link)
-        return self.send_iq_and_wait(stanza_str)
+        res = self.send_iq_and_wait(stanza_str)
+        res["info"] = self._channel_info_from_iq(res)
+        return res
 
     def get_channel_publications(self, channel_jid: str, last_id: str = "", limit: int = 25) -> dict:
         """
@@ -346,7 +342,9 @@ class ToDusClient2(ToDusClient):
         """
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.channels.get_channel_publications_iq(channel_jid, last_id, limit)
-        return self.send_iq_and_wait(stanza_str)
+        res = self.send_iq_and_wait(stanza_str)
+        res["publications"] = self._publications_from_iq(res)
+        return res
 
     def publish_to_channel(self, channel_jid: str, publ_data: dict | str) -> str:
         if not self._token: raise AuthenticationError("No autenticado")
@@ -368,7 +366,14 @@ class ToDusClient2(ToDusClient):
     def get_last_seen(self, phone: str) -> dict:
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.last.get_last_seen(util.build_jid(phone))
-        return self.send_iq_and_wait(stanza_str)
+        res = self.send_iq_and_wait(stanza_str)
+        raw = res.get("query_attr", {}).get("last", "-1")
+        try:
+            res["last"] = int(raw)
+        except (TypeError, ValueError):
+            res["last"] = -1
+        res["available"] = res["last"] >= 0
+        return res
 
     def block_user(self, phone: str) -> str:
         if not self._token: raise AuthenticationError("No autenticado")
@@ -382,33 +387,20 @@ class ToDusClient2(ToDusClient):
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.block.get_block_list()
         res = self.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
-        blocked = []
-        for match in re.finditer(r"<item\s+jid=['\"]([^'\"]+)['\"]", query):
-            jid = match.group(1)
-            blocked.append(jid.split("@")[0])
-        return blocked
+        return [j.split("@")[0] for j in parser.decode_attr_list(res, "blist")]
 
     def get_block_list_paginated(self, limit: int = 20, offset: int = 0) -> list[str]:
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.block.get_block_list_paginated(limit, offset)
         res = self.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
-        blocked = []
-        for match in re.finditer(r"<item\s+jid=['\"]([^'\"]+)['\"]", query):
-            jid = match.group(1)
-            blocked.append(jid.split("@")[0])
-        return blocked
+        return [j.split("@")[0] for j in parser.decode_attr_list(res, "blist")]
 
     def get_profile_privacy(self) -> dict:
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.privacy.get_profile_privacy()
         res = self.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
-        privacy_data = {}
-        for match in re.finditer(r"<item\s+name=['\"]([^'\"]+)['\"]\s+value=['\"]([^'\"]+)['\"]", query):
-            privacy_data[match.group(1)] = match.group(2)
-        return privacy_data
+        attrs = res.get("query_attr", {})
+        return {k: attrs[k] for k in ("profile_photo", "last", "info") if k in attrs}
 
     def set_profile_privacy(self, profile_photo: str = "everyone", last: str = "everyone", info: str = "everyone") -> str:
         if not self._token: raise AuthenticationError("No autenticado")
@@ -421,19 +413,20 @@ class ToDusClient2(ToDusClient):
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.roster.get_roster_paginated(limit, offset)
         res = self.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
         contacts = []
-        for match in re.finditer(r"<item\s+jid=['\"]([^'\"]+)['\"](?:\s+name=['\"]([^'\"]*)['\"])?", query):
-            jid = match.group(1)
-            name = match.group(2) or ""
-            contacts.append({"jid": jid, "phone": jid.split("@")[0], "name": name})
+        for item in res.get("items", []):
+            attrs = item.get("attrs", {})
+            phone = attrs.get("phone", "") or item.get("text", "").split("@")[0]
+            if not phone:
+                continue
+            alias = util.b64_decode_app(attrs.get("alias", "")) if attrs.get("alias") else ""
+            contacts.append({"jid": util.build_jid(phone), "phone": phone, "name": alias})
         return contacts
 
     def add_contact(self, phone: str, name: str = "") -> str:
         """Añade un contacto al roster."""
         if not self._token: raise AuthenticationError("No autenticado")
-        jid = util.build_jid(phone)
-        stanza_str = stanza.roster.update_roster_entry(jid, name)
+        stanza_str = stanza.roster.update_roster([(phone, name)])
         return self.send_stanza(stanza_str)
 
     def delete_contact(self, phone: str) -> str:
@@ -448,9 +441,7 @@ class ToDusClient2(ToDusClient):
         if not self._token: raise AuthenticationError("No autenticado")
         stanza_str = stanza.roster.get_todus_id(phone)
         res = self.send_iq_and_wait(stanza_str)
-        query = res.get("query", "") or res.get("query_attrs", "")
-        match = re.search(r"todus_id=['\"]([^'\"]+)['\"]", query)
-        return match.group(1) if match else ""
+        return res.get("query_attr", {}).get("todus_id", "")
 
     def edit_todus_id(self, new_id: str) -> str:
         """Cambia el ToDus ID (@username) del usuario."""
@@ -468,7 +459,10 @@ class ToDusClient2(ToDusClient):
         if not self._token: raise AuthenticationError("No autenticado")
         jids = [util.build_jid(p) for p in phones]
         stanza_str = stanza.roster.get_users_info(jids)
-        return self.send_iq_and_wait(stanza_str)
+        res = self.send_iq_and_wait(stanza_str)
+        res["users"] = [dict(item.get("attrs", {}), jid=item.get("text", ""))
+                        for item in res.get("items", []) if item.get("tag") == "user"]
+        return res
 
     # --- Archivos ---
 
@@ -503,9 +497,300 @@ class ToDusClient2(ToDusClient):
                 thumbnail_data = f.read()
         return self.upload_avatar(image_data, thumbnail_data)
 
+    # --- Mensajería avanzada (extensiones oficiales) ---
+
+    def _chat_jid(self, to: str) -> str:
+        if self._is_group_target(to):
+            return util.muc_jid(to)
+        return util.build_jid(to)
+
+    def send_reaction(self, to: str, target_msg_id: str, emoji: str) -> str:
+        """Reacciona a un mensaje con un emoji (``emoji=''`` elimina la reacción)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return super().send_reaction(self._token, self._chat_jid(to), target_msg_id, emoji)
+
+    def send_mention_message(self, to: str, body: str, mentions: list[dict], reply_to="") -> str:
+        """Envía texto con menciones: ``mentions=[{"user": tel, "offset": 0, "length": 5}]``."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return super().send_mention_message(self._token, self._chat_jid(to), body, mentions, reply_to=reply_to)
+
+    def send_link_message(self, to: str, body: str, url: str, title: str = "", description: str = "",
+                          img: str = "", site_name: str = "", reply_to="", auto_preview: bool = False) -> str:
+        """Envía un enlace con previsualización. Con ``auto_preview`` usa ``get_link_preview``."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        if auto_preview and not title:
+            prev = self.get_link_preview(url) or {}
+            title = prev.get("title", "")
+            description = description or prev.get("description", "")
+            img = img or prev.get("img", "")
+            site_name = site_name or prev.get("site_name", "")
+        return super().send_link_message(self._token, self._chat_jid(to), body, url, title=title,
+                                         description=description, img=img, site_name=site_name,
+                                         reply_to=reply_to)
+
+    def send_button_message(self, to: str, text: str, buttons: list[dict], reply_to="") -> str:
+        """Envía mensaje con botones interactivos."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return super().send_button_message(self._token, self._chat_jid(to), text, buttons, reply_to=reply_to)
+
+    def send_contact_message(self, to: str, contact_id: str, contact_name: str, contact_phone: str, reply_to="") -> str:
+        """Comparte un contacto."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        if self._is_group_target(to):
+            return self.groups.send_contact(to, contact_id, contact_name, contact_phone)
+        return super().send_contact_message(self._token, util.build_jid(to), contact_id, contact_name,
+                                            contact_phone, reply_to=reply_to)
+
+    def send_event_message(self, to: str, title: str, start: int, end: int, all_day: bool = False,
+                           ics_data: str = "", event_id: str = "", reply_to="") -> str:
+        """Envía un evento de calendario."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        if self._is_group_target(to):
+            return self.groups.send_event(to, title, start, end, all_day, ics_data, event_id)
+        return super().send_event_message(self._token, util.build_jid(to), title, start, end, all_day,
+                                          ics_data, event_id=event_id, reply_to=reply_to)
+
+    def delete_own_message(self, to: str, message_id: str) -> str:
+        """Borra un mensaje propio para mí (``deletedowner``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        if self._is_group_target(to):
+            return self.groups.send_raw(to, stanza.group_deleted_owner_message(util.muc_jid(to), message_id))
+        return super().send_deleted_owner_message(self._token, util.build_jid(to), message_id)
+
+    def send_typing(self, to: str, typing: bool = True) -> None:
+        """Indicador de escritura como ``XMPPDataSource.sendTyping`` (csc/csp)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        super().send_chat_state(self._token, self._chat_jid(to), "composing" if typing else "paused")
+
+    def mark_as_delivered(self, to: str, msg_ids: str | list[str]) -> str:
+        """Envía el marcador de entregado (``rd``) para uno o varios mensajes."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        ids = [msg_ids] if isinstance(msg_ids, str) else list(msg_ids)
+        return super().send_markers(self._token, self._chat_jid(to), [("received", i) for i in ids])
+
+    def mark_as_read(self, to: str, msg_ids: str | list[str]) -> str:
+        """Envía el marcador de leído (``dd``) para uno o varios mensajes."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        ids = [msg_ids] if isinstance(msg_ids, str) else list(msg_ids)
+        return super().send_markers(self._token, self._chat_jid(to), [("displayed", i) for i in ids])
+
+    def fetch_offline_messages(self, timeout: float = 8.0, confirm: bool = True) -> list[dict]:
+        """Descarga (y confirma) los mensajes que llegaron estando desconectado."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return super().fetch_offline_messages(self._token, timeout=timeout, confirm=confirm)
+
+    # --- Presencia ---
+
+    def set_online(self, status: str = "") -> str:
+        """Presencia 'en línea' (``show=chat``) como la app oficial."""
+        return self.send_stanza(stanza.presence_online(status))
+
+    def set_away(self, status: str = "") -> str:
+        """Presencia 'ausente' (``show=xa``) como la app oficial."""
+        return self.send_stanza(stanza.presence_away(status))
+
+    def set_unavailable(self) -> str:
+        """Presencia 'no disponible'."""
+        return self.send_stanza(stanza.presence_unavailable())
+
+    # --- Push / versión ---
+
+    def register_push_token(self, firebase_token: str) -> dict:
+        """Registra el token de Firebase para notificaciones (``todus:fb:push``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.push.register_push(firebase_token))
+
+    def get_update_info(self) -> dict:
+        """Información de la última versión de la app (``todus:version:getupdateinfo``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.version.get_update_info())
+        a = res.get("query_attr", {})
+        return {
+            "package_name": a.get("pn", ""),
+            "version_code": a.get("vc", ""),
+            "version_name": a.get("vn", ""),
+            "min_required_version_code": a.get("min_required_vc", ""),
+            "download_url": a.get("download_url", ""),
+            "published_at": a.get("published_at", ""),
+            "raw": res.get("raw", ""),
+        }
+
+    # --- Roster avanzado ---
+
+    def get_full_roster(self, page_size: int = 100) -> list[dict]:
+        """Descarga todo el roster paginando (``todus:roster:list:2``)."""
+        result, offset = [], 0
+        while True:
+            page = self.get_roster(limit=page_size, offset=offset)
+            result.extend(page)
+            if len(page) < page_size:
+                return result
+            offset += page_size
+
+    def sync_contacts(self, contacts: dict[str, str] | list[tuple[str, str]]) -> dict:
+        """Añade/actualiza varios contactos a la vez (``todus:roster:update``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.roster.update_roster(contacts))
+        res["status"] = res.get("query_attr", {}).get("status", "")
+        return res
+
+    def delete_contacts(self, phones: list[str]) -> str:
+        """Elimina varios contactos del roster."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_stanza(stanza.roster.delete_roster_entries(phones))
+
+    def get_roster_hash(self) -> str:
+        """Hash del roster en el servidor (para detectar cambios)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.roster.get_roster_hash())
+        return res.get("query_attr", {}).get("hash", "")
+
+    def get_roster_version(self, phone: str = "") -> int:
+        """Versión del roster de un usuario (por defecto el propio)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.roster.get_roster_version(user=phone or self.phone_number))
+        try:
+            return int(res.get("query_attr", {}).get("roster_version", "0") or 0)
+        except ValueError:
+            return 0
+
+    def set_roster_version(self, version: int) -> str:
+        """Actualiza la versión del roster propio."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_stanza(stanza.roster.update_roster_version(version))
+
+    # --- Canales: administración completa ---
+
+    @staticmethod
+    def _channel_info_from_iq(res: dict) -> dict:
+        info = dict(res.get("query_attr", {}))
+        for item in res.get("items", []):
+            for k, v in item.get("attrs", {}).items():
+                info.setdefault(k, v)
+        if "rights" in info and isinstance(info["rights"], str):
+            info["rights"] = [r for r in info["rights"].split(",") if r]
+        if info.get("ch_id") and "@" not in info["ch_id"]:
+            info["jid"] = info["ch_id"] + "@ch"
+        return info
+
+    @staticmethod
+    def _publications_from_iq(res: dict) -> list[dict]:
+        import json as _json
+        pubs = []
+        for item in res.get("items", []):
+            attrs = dict(item.get("attrs", {}))
+            publ = attrs.get("publ", "")
+            if publ:
+                decoded = util.b64_decode_app(publ)
+                try:
+                    attrs["data"] = _json.loads(decoded)
+                except ValueError:
+                    attrs["data"] = decoded
+            pubs.append(attrs)
+        return pubs
+
+    def get_my_channels_paginated(self, limit: int = 50, offset: int = 0) -> list[str]:
+        """Canales del usuario paginados (``todus:ch:my_channels:2``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.channels.get_my_channels_iq(limit=limit, offset=offset))
+        return parser.decode_attr_list(res, "channels")
+
+    def get_channel_info_by_id(self, channel_jid: str) -> dict:
+        """Información de un canal por id (``todus:ch:info:id``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.channels.get_channel_info_by_id_iq(channel_jid))
+        res["info"] = self._channel_info_from_iq(res)
+        return res
+
+    def get_channel_publication(self, channel_jid: str, pub_id: str) -> dict:
+        """Obtiene una publicación concreta (``todus:ch:getpub:id``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.channels.get_publication_by_id_iq(channel_jid, pub_id))
+        res["publications"] = self._publications_from_iq(res)
+        return res
+
+    def get_channel_subscribers(self, channel_jid: str, limit: int = 50, offset: int = 0) -> list[dict]:
+        """Suscriptores de un canal con su rol (``todus:ch:getsubscribers:2``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.channels.get_channel_subscribers_iq(channel_jid, limit, offset))
+        return [dict(i.get("attrs", {}), text=i.get("text", "")) for i in res.get("items", [])]
+
+    def get_channel_admins(self, channel_jid: str) -> list[dict]:
+        """Administradores de un canal (``todus:ch:getadmins``)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        res = self.send_iq_and_wait(stanza.channel_admin.get_channel_admins_iq(channel_jid))
+        admins = []
+        for item in res.get("items", []):
+            a = dict(item.get("attrs", {}))
+            if isinstance(a.get("rights"), str):
+                a["rights"] = [r for r in a["rights"].split(",") if r]
+            admins.append(a)
+        return admins
+
+    def promote_channel_admin(self, channel_jid: str, user: str, rights=()) -> dict:
+        """Promueve a un suscriptor a administrador."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channel_admin.add_channel_admin_iq(channel_jid, user, rights=rights))
+
+    def demote_channel_admin(self, channel_jid: str, user: str) -> dict:
+        """Quita el rol de administrador."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channel_admin.remove_channel_admin_iq(channel_jid, user))
+
+    def set_channel_admin_rights(self, channel_jid: str, user: str, rights) -> dict:
+        """Cambia los permisos de un administrador."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channel_admin.edit_admin_rights_iq(channel_jid, user, rights))
+
+    def edit_channel_info(self, channel_jid: str, name: str = "", link: str = "", public: int | str = 1,
+                          profile_photo: str = "", profile_photo_thumb: str = "", desc: str = "") -> dict:
+        """Edita nombre, enlace, visibilidad, foto y descripción del canal."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channels.edit_channel_info_iq(
+            channel_jid, name=name, link=link, public=public, profile_photo=profile_photo,
+            profile_photo_thumb=profile_photo_thumb, desc=desc))
+
+    def edit_channel_publication(self, channel_jid: str, pub_id: str, publ_data: dict | str) -> dict:
+        """Edita una publicación del canal."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channel_admin.edit_channel_publication_iq(channel_jid, pub_id, publ_data))
+
+    def delete_channel_publications(self, channel_jid: str, pub_ids: str | list[str]) -> dict:
+        """Elimina una o varias publicaciones del canal."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channel_admin.delete_channel_publication_iq(channel_jid, pub_ids))
+
+    def add_channel_subscribers(self, channel_jid: str, phones: list[str]) -> dict:
+        """Añade suscriptores al canal."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channels.add_subscribers_iq(channel_jid, phones))
+
+    def remove_channel_subscriber(self, channel_jid: str, phone: str) -> dict:
+        """Expulsa a un suscriptor del canal."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        return self.send_iq_and_wait(stanza.channels.remove_subscriber_iq(channel_jid, phone))
+
+    def publish_text_to_channel(self, channel_jid: str, text: str) -> dict:
+        """Publica un texto en un canal con el formato JSON oficial."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        publ = stanza.channels.build_publication(text=text, sender=self.phone_number, channel=channel_jid)
+        res = self.send_iq_and_wait(stanza.channels.publish_to_channel_iq(channel_jid, publ))
+        res["pub_id"] = res.get("query_attr", {}).get("pub_id", "")
+        return res
+
+    def create_channel(self, name: str, link: str, public: int = 1, desc: str = "", picture: str = "",
+                       subs: list[str] = None) -> str:
+        """Crea un canal y devuelve su ``ch_id`` (o el id de la petición si no hay respuesta)."""
+        if not self._token: raise AuthenticationError("No autenticado")
+        xml = stanza.channels.create_channel_iq(name=name, link=link, public=public, desc=desc,
+                                                 picture=picture, subs=subs)
+        res = self.send_iq_and_wait(xml)
+        return res.get("query_attr", {}).get("ch_id", "") or res.get("id", "")
+
     # --- Recepción ---
 
-    def listen_messages(self, callback: Callable[[dict], None]) -> None:
+    def listen_messages(self, callback: Callable[[dict], None], fetch_offline: bool = True,
+                        send_receipts: bool = True) -> None:
         if not self._token: raise AuthenticationError("No autenticado")
 
         def _callback_wrapper(msg: dict):
@@ -515,7 +800,8 @@ class ToDusClient2(ToDusClient):
 
         while True:
             try:
-                super().listen_messages(self._token, _callback_wrapper)
+                super().listen_messages(self._token, _callback_wrapper, fetch_offline=fetch_offline,
+                                        send_receipts=send_receipts)
             except TokenExpiredError:
                 logger.info("Token expirado, reintentando login...")
                 try:

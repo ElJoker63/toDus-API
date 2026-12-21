@@ -17,6 +17,23 @@ class ToDusCallMixin:
         iq = call.get_turn_credentials_iq(self.jid)
         return self.send_stanza(iq)
 
+    def get_turn_credentials(self) -> dict:
+        """Solicita las credenciales TURN y las devuelve decodificadas.
+
+        La respuesta oficial trae en el texto del ``<query>`` un JSON en Base64:
+        ``{"uris": [{"uri": ..., "proto": ...}], "username": ..., "password": ...}``.
+        """
+        import json
+        res = self.send_iq_and_wait(call.get_turn_credentials_iq(self.jid))
+        text = res.get("query_text", "") or (res.get("query", "") or "").strip()
+        if not text:
+            return {}
+        decoded = util.b64_decode_app(text)
+        try:
+            return json.loads(decoded)
+        except ValueError:
+            return {"raw": decoded}
+
     def send_call_status(self, to_phone: str, status: str, content: str = "{}"):
         """
         Envía un evento de señalización de llamada (WebRTC) a otro usuario.

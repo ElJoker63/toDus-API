@@ -19,25 +19,31 @@ class ToDusLocationMixin:
         """Busca personas cerca de tu ubicación actual de forma síncrona."""
         stanza = location.get_people_near(limit, offset)
         res = self.send_iq_and_wait(stanza)
-        # Parse result
-        import re
-        query = res.get("query", "") or res.get("query_attrs", "")
+        # Respuesta oficial: <user dist='..' pic='..' alias='..' desc='..'>jid</user>
         people = []
-        for match in re.finditer(r"<item\s+jid='([^']+)'", query):
-            jid = match.group(1)
-            people.append({"jid": jid, "phone": jid.split("@")[0]})
+        for item in res.get("items", []):
+            if item.get("tag") != "user":
+                continue
+            attrs = item.get("attrs", {})
+            jid = item.get("text", "")
+            try:
+                dist = float(attrs.get("dist", "0") or 0)
+            except ValueError:
+                dist = 0.0
+            people.append({
+                "jid": jid,
+                "phone": jid.split("@")[0],
+                "distance": dist,
+                "picture": attrs.get("pic", ""),
+                "alias": attrs.get("alias", ""),
+                "description": attrs.get("desc", ""),
+            })
         return people
 
     def get_near_status(self) -> dict:
         """Obtiene tu configuración actual de visibilidad de ubicación de forma síncrona."""
         stanza = location.get_near_status()
         res = self.send_iq_and_wait(stanza)
-        # Parse result
-        import re
-        query = res.get("query", "") or res.get("query_attrs", "")
-        status_data = {}
-        # Asumiendo que ToDus responde con atributos o items
-        match = re.search(r"status='([^']+)'", query)
-        if match:
-            status_data["status"] = match.group(1)
-        return status_data
+        attrs = res.get("query_attr", {})
+        value = attrs.get("is_show_in", "")
+        return {"is_show_in": value in ("1", "true"), "status": value}
