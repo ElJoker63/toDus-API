@@ -103,3 +103,45 @@ def test_typing_uses_official_tags(client, monkeypatch):
     client.send_typing("5351111111", True)
     client.send_typing("5351111111", False)
     assert "<csc xmlns='uc1'/>" in out[0] and "<csp xmlns='uc1'/>" in out[1]
+
+
+def test_listener_replies_incoming_iq_and_acks(client):
+    from todus.client.message import ToDusMessageMixin
+
+    class FakeSock:
+        def __init__(self, chunks):
+            self.chunks = list(chunks)
+            self.sent = []
+
+        def send(self, data):
+            self.sent.append(data.decode())
+            return len(data)
+
+    incoming = (
+        "<iq i='call1' t='set' f='5351111111@im.todus.cu/x'><query xmlns='todus:call:status' "
+        "to_user='5351234567@im.todus.cu' from_user='5351111111@im.todus.cu' status='CALL' content='{}'/></iq>"
+        "<m f='5351111111@im.todus.cu/r' o='5351234567@im.todus.cu' t='c' i='m1'><b>hola</b>"
+        "<todus_offline xmlns='jc' ts='1'/></m>"
+    )
+    sock = FakeSock([incoming])
+    import threading
+    stop = threading.Event()
+    got = []
+
+    def recv(_sock):
+        if sock.chunks:
+            return sock.chunks.pop(0)
+        stop.set()
+        return ""
+
+    client._recv_all = recv
+    client._keepalive_worker = lambda *a, **k: None
+    ToDusMessageMixin._listen_loop(client, sock, got.append, stop_event=stop, token="", fetch_offline=True)
+    sent = "".join(sock.sent)
+    assert "xmlns='t:offline'" in sent
+    assert "<iq i='call1' t='result' o='5351111111@im.todus.cu/x'/>" in sent
+    assert "<tdack mi='m1' o='5351234567@im.todus.cu'/>" in sent
+    assert "<rd xmlns='x8' i='m1'/>" in sent
+    assert "<query xmlns='t:offline:del'><id>m1</id></query>" in sent
+    assert got[0]["call_status"]["status"] == "CALL"
+    assert got[1]["body"] == "hola"

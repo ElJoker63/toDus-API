@@ -340,6 +340,20 @@ class ToDusMessageMixin:
                 for msg in stanzas:
                     if msg.get("type") in ("sm_request",):
                         continue
+                    # IQ entrantes (p.ej. señalización de llamadas todus:call:status o
+                    # todus:ch:updated_info): se responden con 'result' como hace Smack
+                    raw_msg = msg.get("raw", "")
+                    if raw_msg.startswith("<iq") and msg.get("type") in ("get", "set"):
+                        try:
+                            to_attr = f" o='{msg['from']}'" if msg.get("from") else ""
+                            sock.send(f"<iq i='{msg.get('id', '')}' t='result'{to_attr}/>".encode())
+                        except OSError:
+                            pass
+                        msg["is_iq_request"] = True
+                        if msg.get("query_ns") == "todus:call:status":
+                            msg["call_status"] = dict(msg.get("query_attr", {}))
+                        callback(msg)
+                        continue
                     # Enriquecer mensajes de grupo automáticamente (#6)
                     if msg.get("type") == "gc" and hasattr(self, "groups"):
                         try:
